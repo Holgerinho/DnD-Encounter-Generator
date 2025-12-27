@@ -1,9 +1,7 @@
 ﻿<Application x:Class="Dnd_Encounter_Generator.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Dnd_Encounter_Generator"
-             StartupUri="MainWindow.xaml">
+             StartupUri="GeneratorWindow.xaml">
     <Application.Resources>
-         
     </Application.Resources>
 </Application>

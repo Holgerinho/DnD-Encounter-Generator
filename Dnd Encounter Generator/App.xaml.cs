@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace Dnd_Encounter_Generator
+namespace Dnd_Encounter_GeneratorNS
 {
     /// <summary>
     /// Interaction logic for App.xaml

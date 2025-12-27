@@ -1,0 +1,488 @@
+﻿<Window x:Class="Dnd_Encounter_Generator.GeneratorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Encounter Generator"
+        Width="1100" Height="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1115"
+        Foreground="#EAEAEA">
+
+    <!--
+        Bindings you probably want in your GenerateViewModel:
+        int PartySize (min 1 max 7)
+        int PartyLevel (min 1 max 20 or your choice)
+        string SelectedDifficulty ("Easy"/"Medium"/"Hard"/"Deadly")
+        IEnumerable<TagVm> Environments   (TagVm: Name, IsSelected)
+        IEnumerable<TagVm> MonsterTags   (TagVm: Name, IsSelected)
+        string SelectedLootOption ("None"/"GoldOnly"/"MagicAllowed")
+        ICommand GenerateCommand
+        string ResultText
+        bool IsBusy (optional)
+    -->
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="#151925"
+                BorderBrush="#2A3245"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="18"
+                Margin="0,0,0,14">
+            <DockPanel LastChildFill="True">
+                <TextBlock Text="ENCOUNTER GENERATOR"
+                           FontSize="24"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+
+                <!-- Optional Home/Back button (hook up later) -->
+                <Button DockPanel.Dock="Right"
+                        Content="Home"
+                        Padding="14,8"
+                        Margin="14,0,0,0"
+                        Background="#1E2433"
+                        Foreground="#EAEAEA"
+                        BorderBrush="#2A3245"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        HorizontalAlignment="Right">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- Main content: left config + right result -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*"/>
+                <ColumnDefinition Width="1.8*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Controls -->
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Margin="0,0,14,0">
+                <StackPanel>
+
+                    <!-- PARTY -->
+                    <GroupBox Header="PARTY"
+                              Margin="0,0,0,14"
+                              Padding="14"
+                              BorderBrush="#2A3245"
+                              Foreground="#EAEAEA">
+                        <GroupBox.Template>
+                            <ControlTemplate TargetType="GroupBox">
+                                <Border Background="#151925"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Padding="{TemplateBinding Padding}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                            <TextBlock Text="{TemplateBinding Header}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="14"
+                                                       Foreground="#EAEAEA"/>
+                                        </DockPanel>
+
+                                        <ContentPresenter Grid.Row="1"/>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </GroupBox.Template>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Party size -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="Party size:"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,10"/>
+
+                            <Slider Grid.Row="0" Grid.Column="1"
+                                    Minimum="1" Maximum="7"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding PartySize, Mode=TwoWay}"
+                                    Margin="0,0,12,10"/>
+
+                            <Border Grid.Row="0" Grid.Column="2"
+                                    Background="#1E2433"
+                                    BorderBrush="#2A3245"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,6"
+                                    Margin="0,0,0,10">
+                                <TextBlock Text="{Binding PartySize}"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Party level -->
+                            <TextBlock Grid.Row="1" Grid.Column="0"
+                                       Text="Party level:"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,10"/>
+
+                            <Slider Grid.Row="1" Grid.Column="1"
+                                    Minimum="1" Maximum="20"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding PartyLevel, Mode=TwoWay}"
+                                    Margin="0,0,12,10"/>
+
+                            <Border Grid.Row="1" Grid.Column="2"
+                                    Background="#1E2433"
+                                    BorderBrush="#2A3245"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,6"
+                                    Margin="0,0,0,10">
+                                <TextBlock Text="{Binding PartyLevel}"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Difficulty -->
+                            <TextBlock Grid.Row="2" Grid.Column="0"
+                                       Text="Difficulty:"
+                                       VerticalAlignment="Center"
+                                       Margin="0,2,12,0"/>
+
+                            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+
+                                <RadioButton Content="Easy"
+                                             GroupName="Difficulty"
+                                             Margin="0,0,14,0"
+                                             IsChecked="{Binding IsEasy, Mode=TwoWay}"/>
+
+                                <RadioButton Content="Medium"
+                                             GroupName="Difficulty"
+                                             Margin="0,0,14,0"
+                                             IsChecked="{Binding IsMedium, Mode=TwoWay}"/>
+
+                                <RadioButton Content="Hard"
+                                             GroupName="Difficulty"
+                                             Margin="0,0,14,0"
+                                             IsChecked="{Binding IsHard, Mode=TwoWay}"/>
+
+                                <RadioButton Content="Deadly"
+                                             GroupName="Difficulty"
+                                             IsChecked="{Binding IsDeadly, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- FILTERS -->
+                    <GroupBox Header="FILTERS"
+                              Margin="0,0,0,14"
+                              Padding="14"
+                              BorderBrush="#2A3245"
+                              Foreground="#EAEAEA">
+                        <GroupBox.Template>
+                            <ControlTemplate TargetType="GroupBox">
+                                <Border Background="#151925"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Padding="{TemplateBinding Padding}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                            <TextBlock Text="{TemplateBinding Header}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="14"
+                                                       Foreground="#EAEAEA"/>
+                                        </DockPanel>
+
+                                        <ContentPresenter Grid.Row="1"/>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </GroupBox.Template>
+
+                        <StackPanel>
+
+                            <TextBlock Text="Environments:"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,6"/>
+
+                            <!-- Prefer binding to a collection -->
+                            <UniformGrid Columns="4" Margin="0,0,0,6">
+
+                                <CheckBox Content="Arctic"
+                                    IsChecked="{Binding EnvArctic}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Coast"
+                                    IsChecked="{Binding EnvCoast}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Desert"
+                                    IsChecked="{Binding EnvDesert}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Forest"
+                                    IsChecked="{Binding EnvForest}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Grassland"
+                                    IsChecked="{Binding EnvGrassland}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Hill"
+                                    IsChecked="{Binding EnvHill}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Mountain"
+                                    IsChecked="{Binding EnvMountain}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Swamp"
+                                    IsChecked="{Binding EnvSwamp}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Underdark"
+                                    IsChecked="{Binding EnvUnderdark}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Underwater"
+                                    IsChecked="{Binding EnvUnderwater}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Urban"
+                                    IsChecked="{Binding EnvUrban}"
+                                    Margin="0,0,0,6"/>
+
+                            </UniformGrid>
+
+                            <Separator Margin="0,10,0,10" Background="#2A3245"/>
+
+                            <TextBlock Text="Monster tags:"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,6"/>
+
+                            <UniformGrid Columns="4" Margin="0,0,0,6">
+
+                                <CheckBox Content="Aberration"
+                                    IsChecked="{Binding TagAberration}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Beast"
+                                    IsChecked="{Binding TagBeast}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Celestial"
+                                    IsChecked="{Binding TagCelestial}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Construct"
+                                    IsChecked="{Binding TagConstruct}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Dragon"
+                                    IsChecked="{Binding TagDragon}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Elemental"
+                                    IsChecked="{Binding TagElemental}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Fey"
+                                    IsChecked="{Binding TagFey}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Fiend"
+                                    IsChecked="{Binding TagFiend}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Giant"
+                                    IsChecked="{Binding TagGiant}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Humanoid"
+                                    IsChecked="{Binding TagHumanoid}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Monstrosity"
+                                    IsChecked="{Binding TagMonstrosity}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Ooze"
+                                    IsChecked="{Binding TagOoze}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Plant"
+                                    IsChecked="{Binding TagPlant}"
+                                    Margin="0,0,0,6"/>
+
+                                <CheckBox Content="Undead"
+                                    IsChecked="{Binding TagUndead}"
+                                    Margin="0,0,0,6"/>
+
+                            </UniformGrid>
+
+                            <!-- If you don't have collections yet, comment out ItemsControls
+                                 and temporarily hardcode a few CheckBoxes like in your mockup. -->
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- LOOT OPTIONS -->
+                    <GroupBox Header="LOOT OPTIONS"
+                              Margin="0,0,0,14"
+                              Padding="14"
+                              BorderBrush="#2A3245"
+                              Foreground="#EAEAEA">
+                        <GroupBox.Template>
+                            <ControlTemplate TargetType="GroupBox">
+                                <Border Background="#151925"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="14"
+                                        Padding="{TemplateBinding Padding}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                            <TextBlock Text="{TemplateBinding Header}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="14"
+                                                       Foreground="#EAEAEA"/>
+                                        </DockPanel>
+
+                                        <ContentPresenter Grid.Row="1"/>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </GroupBox.Template>
+
+                        <StackPanel>
+                            <RadioButton Content="No loot"
+                                         GroupName="Loot"
+                                         Margin="0,0,0,8"
+                                         IsChecked="{Binding LootNone, Mode=TwoWay}"/>
+
+                            <RadioButton Content="Gold only"
+                                         GroupName="Loot"
+                                         Margin="0,0,0,8"
+                                         IsChecked="{Binding LootGoldOnly, Mode=TwoWay}"/>
+
+                            <RadioButton Content="Magical items allowed"
+                                         GroupName="Loot"
+                                         IsChecked="{Binding LootMagicAllowed, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Right: Result -->
+            <Border Grid.Column="1"
+                    Background="#151925"
+                    BorderBrush="#2A3245"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="RESULT"
+                                   FontWeight="SemiBold"
+                                   FontSize="14"/>
+                        <!-- Optional busy indicator -->
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding StatusText}"
+                                   Foreground="#AAB3C5"
+                                   VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock Text="{Binding ResultText}"
+                                   TextWrapping="Wrap"
+                                   FontFamily="Consolas"
+                                   FontSize="13"
+                                   LineHeight="18"
+                                   Foreground="#EAEAEA"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom: Generate button -->
+        <Border Grid.Row="2"
+                Background="#151925"
+                BorderBrush="#2A3245"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="14"
+                Margin="0,14,0,0">
+            <Button Content="GENERATE ENCOUNTER"
+                    Command="{Binding GenerateCommand}"
+                    Height="56"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"
+                    Background="#2A6BFF"
+                    Foreground="White"
+                    BorderThickness="0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="14"
+                                Padding="16,10">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Border>
+    </Grid>
+</Window>

@@ -3,10 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Dnd_Encounter_Generator"
+        xmlns:local="clr-namespace:Dnd_Encounter_GeneratorNS"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+        <Label Content="D&amp;D Encounter Generator&#xD;&#xA;Main Menu" HorizontalAlignment="Center" Margin="0,34,0,0" VerticalAlignment="Top"/>
+        <!--<Button Content="Admin Mode" HorizontalAlignment="Left" Margin="203,187,0,0" VerticalAlignment="Top" Click="Button_Click"/>
+        <Button Content="Generate Encounter" HorizontalAlignment="Left" Margin="523,187,0,0" VerticalAlignment="Top" Click="Button_Click_1"/>
+        <Button Content="Exit" HorizontalAlignment="Center" Margin="0,341,0,0" VerticalAlignment="Top"/>-->
 
     </Grid>
 </Window>
