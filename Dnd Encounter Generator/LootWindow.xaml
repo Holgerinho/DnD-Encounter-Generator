@@ -1,0 +1,432 @@
+﻿<Window x:Class="Dnd_Encounter_Generator.LootWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Loot"
+        Width="1100" Height="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1115"
+        Foreground="#EAEAEA">
+
+    <!--
+        UI-layer only (binding-ready):
+
+        Recommended bindings in your LootViewModel:
+        - IEnumerable<LootVm> LootItems
+            LootVm: Id, Name, Rarity, Value, Description, AttunementRequired
+        - LootVm? SelectedLoot
+
+        - bool IsLootSelected        (SelectedLoot != null)
+        - bool IsEditing
+        - bool IsCreating
+        - bool IsInEditMode          (IsEditing || IsCreating)
+
+        Commands:
+        - ICommand NewCommand
+        - ICommand EditCommand
+        - ICommand DeleteCommand
+        - ICommand SaveCommand
+        - ICommand CancelCommand
+        - ICommand HomeCommand (optional)
+        - ICommand BackCommand (optional; could go back to Admin)
+
+        Optional:
+        - string StatusText
+    -->
+
+    <Window.Resources>
+        <!-- Reusable rounded button style -->
+        <Style x:Key="RoundedButton" TargetType="Button">
+            <Setter Property="Background" Value="#1E2433"/>
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary CTA button -->
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource RoundedButton}">
+            <Setter Property="Background" Value="#2A6BFF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,10"/>
+        </Style>
+
+        <!-- GroupBox with custom dark card look -->
+        <Style x:Key="CardGroupBox" TargetType="GroupBox">
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupBox">
+                        <Border Background="#151925"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="{TemplateBinding Header}"
+                                               FontWeight="SemiBold"
+                                               FontSize="14"
+                                               Foreground="#EAEAEA"/>
+                                </DockPanel>
+
+                                <ContentPresenter Grid.Row="1"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Nice label -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#AAB3C5"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Read-only TextBox look -->
+        <Style x:Key="FieldTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#101521"/>
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="#EAEAEA"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="#151925"
+                BorderBrush="#2A3245"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="18"
+                Margin="0,0,0,14">
+            <DockPanel LastChildFill="True">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="LOOT"
+                               FontSize="24"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding StatusText}"
+                               Foreground="#AAB3C5"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Monster"
+                            Click="Monster_Button_Click"
+                            Style="{StaticResource RoundedButton}"
+                            Margin="0,0,10,0"
+                            Command="{Binding BackCommand}"/>
+                    <Button Content="Home"
+                            Click="Home_Button_Click"
+                            Style="{StaticResource RoundedButton}"
+                            Command="{Binding HomeCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.1*"/>
+                <ColumnDefinition Width="1.9*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: LIST + ACTIONS -->
+            <GroupBox Grid.Column="0"
+                      Header="LOOT LIST"
+                      Style="{StaticResource CardGroupBox}"
+                      Margin="0,0,14,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Top action buttons -->
+                    <StackPanel Grid.Row="0"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,12">
+                        <Button Content="New"
+                                Style="{StaticResource RoundedButton}"
+                                Margin="0,0,10,0"
+                                Command="{Binding NewCommand}"/>
+
+                        <Button Content="Edit"
+                                Style="{StaticResource RoundedButton}"
+                                Margin="0,0,10,0"
+                                Command="{Binding EditCommand}"
+                                IsEnabled="{Binding IsLootSelected}"/>
+
+                        <Button Content="Delete"
+                                Style="{StaticResource RoundedButton}"
+                                Command="{Binding DeleteCommand}"
+                                IsEnabled="{Binding IsLootSelected}"/>
+                    </StackPanel>
+
+                    <!-- Loot list -->
+                    <Border Grid.Row="1"
+                            Background="#101521"
+                            BorderBrush="#2A3245"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="8">
+                        <DockPanel LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Top"
+                                       Text="Select an item to view details."
+                                       Foreground="#AAB3C5"
+                                       Margin="4,0,0,8"/>
+
+                            <!-- Use ListBox for simple selection.
+                                 Later: add sorting via CollectionView in VM or CollectionViewSource -->
+                            <ListBox ItemsSource="{Binding LootItems}"
+                                     SelectedItem="{Binding SelectedLoot, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="#EAEAEA"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="10"
+                                                Padding="10,8"
+                                                Margin="0,0,0,6"
+                                                Background="#151925"
+                                                BorderBrush="#2A3245"
+                                                BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"/>
+                                                    <TextBlock Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               Text="{Binding Rarity}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Value, StringFormat=Value: {0}}"
+                                                               Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding AttunementRequired, StringFormat=Attune: {0}}"
+                                                               Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               HorizontalAlignment="Right"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Note / hint -->
+                    <TextBlock Grid.Row="2"
+                               Text="Tip: Keep items readable and consistent (name, rarity, value)."
+                               Foreground="#AAB3C5"
+                               Margin="2,12,0,0"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- RIGHT: DETAILS -->
+            <GroupBox Grid.Column="1"
+                      Header="DETAILS"
+                      Style="{StaticResource CardGroupBox}">
+                <!-- In Sprint 1 you can keep this always visible.
+                     Later you can hide it when nothing is selected:
+                     Visibility="{Binding IsLootSelected, Converter={StaticResource BoolToVisibilityConverter}}"
+                -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Mode indicator -->
+                    <Border Grid.Row="0"
+                            Background="#101521"
+                            BorderBrush="#2A3245"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,8"
+                            Margin="0,0,0,12">
+                        <TextBlock Text="{Binding ModeText}"
+                                   Foreground="#EAEAEA"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <!-- Form -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+
+                            <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource FieldTextBox}"
+                                     Text="{Binding SelectedLoot.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsInEditMode, ConverterParameter=InvertBool, FallbackValue=True}"
+                                     Margin="0,0,0,12"/>
+
+                            <TextBlock Text="Rarity" Style="{StaticResource FieldLabel}"/>
+                            <Border Background="#101521"
+                                    BorderBrush="#2A3245"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10"
+                                    Margin="0,0,0,12"
+                                    IsEnabled="{Binding IsInEditMode}">
+                                <UniformGrid Columns="2">
+                                    <RadioButton Content="Non-magical"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityNonMagical, Mode=TwoWay}"/>
+                                    <RadioButton Content="Common"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityCommon, Mode=TwoWay}"/>
+                                    <RadioButton Content="Uncommon"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityUncommon, Mode=TwoWay}"/>
+                                    <RadioButton Content="Rare"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityRare, Mode=TwoWay}"/>
+                                    <RadioButton Content="Very Rare"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityVeryRare, Mode=TwoWay}"/>
+                                    <RadioButton Content="Legendary"
+                                                 GroupName="Rarity"
+                                                 Margin="0,0,0,6"
+                                                 IsChecked="{Binding RarityLegendary, Mode=TwoWay}"/>
+                                </UniformGrid>
+                            </Border>
+
+                            <TextBlock Text="Value" Style="{StaticResource FieldLabel}"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Slider Grid.Column="0"
+                                        Minimum="0" Maximum="10000"
+                                        TickFrequency="100"
+                                        IsSnapToTickEnabled="False"
+                                        Value="{Binding SelectedLoot.Value, Mode=TwoWay}"
+                                        IsEnabled="{Binding IsInEditMode}"
+                                        Margin="0,0,10,0"/>
+
+                                <TextBlock Grid.Column="1"
+                                        Text="{Binding SelectedLoot.Value}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"
+                                               Margin="10,0,10,0"
+                                           />
+
+
+                                <Border Grid.Column="1"
+                                        Background="#1E2433"
+                                        BorderBrush="#2A3245"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="10,6" Margin="0,0,71,0" RenderTransformOrigin="0.5,0.5">
+
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Text="Description (optional)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource FieldTextBox}"
+                                     Text="{Binding SelectedLoot.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="120"
+                                     VerticalScrollBarVisibility="Auto"
+                                     IsReadOnly="{Binding IsInEditMode, ConverterParameter=InvertBool, FallbackValue=True}"
+                                     Margin="0,0,0,12"/>
+
+                            <Border Background="#101521"
+                                    BorderBrush="#2A3245"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10"
+                                    Margin="0,0,0,12"
+                                    IsEnabled="{Binding IsInEditMode}">
+                                <CheckBox Content="Attunement required"
+                                          IsChecked="{Binding SelectedLoot.AttunementRequired, Mode=TwoWay}"/>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Bottom: Save / Cancel -->
+                    <Border Grid.Row="2"
+                            Background="#101521"
+                            BorderBrush="#2A3245"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="12"
+                            Margin="0,12,0,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Cancel"
+                                        Style="{StaticResource RoundedButton}"
+                                        Margin="0,0,10,0"
+                                        Command="{Binding CancelCommand}"
+                                        IsEnabled="{Binding IsInEditMode}"/>
+
+                                <Button Content="Save"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding SaveCommand}"
+                                        IsEnabled="{Binding IsInEditMode}"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Save/Cancel enabled only in Edit or New mode."
+                                       Foreground="#AAB3C5"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </GroupBox>
+        </Grid>
+    </Grid>
+</Window>

@@ -8,9 +8,9 @@
         Title="MainWindow" Height="450" Width="800">
     <Grid>
         <Label Content="D&amp;D Encounter Generator&#xD;&#xA;Main Menu" HorizontalAlignment="Center" Margin="0,34,0,0" VerticalAlignment="Top"/>
-        <!--<Button Content="Admin Mode" HorizontalAlignment="Left" Margin="203,187,0,0" VerticalAlignment="Top" Click="Button_Click"/>
-        <Button Content="Generate Encounter" HorizontalAlignment="Left" Margin="523,187,0,0" VerticalAlignment="Top" Click="Button_Click_1"/>
-        <Button Content="Exit" HorizontalAlignment="Center" Margin="0,341,0,0" VerticalAlignment="Top"/>-->
+        <Button Content="Admin Mode" HorizontalAlignment="Left" Margin="203,187,0,0" VerticalAlignment="Top" Click="Admin_View_Button_Click"/>
+        <Button Content="Generate Encounter" HorizontalAlignment="Left" Margin="523,187,0,0" VerticalAlignment="Top" Click="Generate_Encounter_Button_Click"/>
+        <Button Content="Exit" HorizontalAlignment="Center" Margin="0,341,0,0" VerticalAlignment="Top" Click="Exit_Button_Click"/>
 
     </Grid>
 </Window>

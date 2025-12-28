@@ -1,6 +1,9 @@
-﻿using System;
+﻿using Dnd_Encounter_Generator;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -12,48 +15,53 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using System.Net.Http;
-using System.Net.Http.Json;
 
 /* TO DO
-fix Json                    [V]
-fix party size slider       []
-    - displayable counter   []
-    - shorten length        []
-fix party lvl slider        []
-    - displayable counter   []
-    - shorten length        []
-fix text visibility         []
+fix Json                                [V]
+fix party size slider                   []
+    - displayable counter               []
+    - shorten length                    []
+fix party lvl slider                    []
+    - displayable counter               []
+    - shorten length                    []
+fix text visibility                     []
+fix value text box sizes (sliders)      []
+make button for monster/loot in main    []
 */
-namespace DnD_Encounter_Generator
+namespace Dnd_Encounter_Generator
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly MainWindow? mainWindow;
-        private Window _currentDialog;
         public MainWindow()
         {
-            //InitializeComponent();
-            mainWindow = new MainWindow();
-            DataContext = mainWindow;
+            InitializeComponent();
+
+            // For now, keep it simple
+            DataContext = this;
         }
 
         private void Admin_View_Button_Click(object sender, RoutedEventArgs e)
         {
+            // Open Loot first (you said: "from loot later switch to monster")
+            var lootWindow = new LootWindow();
+            lootWindow.Show();
 
+            // Close main menu (optional, but typical)
+            this.Close();
         }
 
         private void Generate_Encounter_Button_Click(object sender, RoutedEventArgs e)
         {
+            var generatorWindow = new GeneratorWindow();
+            generatorWindow.Show();
 
+            // Close main menu (optional)
+            this.Close();
         }
 
         private void Exit_Button_Click(object sender, RoutedEventArgs e)
         {
-            Application.Current.MainWindow.Close();
+            Application.Current.Shutdown();
         }
     }
 }

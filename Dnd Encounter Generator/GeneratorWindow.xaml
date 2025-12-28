@@ -51,6 +51,7 @@
                         BorderBrush="#2A3245"
                         BorderThickness="1"
                         Cursor="Hand"
+                        Click="Home_Button_Click"
                         HorizontalAlignment="Right">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
