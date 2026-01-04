@@ -26,7 +26,7 @@ namespace Dnd_Encounter_Generator
             // 2) Skapa DbContextOptions för SQL Server
             var connectionString = Config.GetConnectionString("Default");
             if (string.IsNullOrWhiteSpace(connectionString))
-                throw new InvalidOperationException("Connection string 'Default' saknas i appsettings.json.");
+                throw new InvalidOperationException("Connection string 'Default' is missing in appsettings.json.");
 
             var options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlServer(connectionString)

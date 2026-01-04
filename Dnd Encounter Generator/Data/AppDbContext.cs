@@ -39,6 +39,16 @@ namespace Dnd_Encounter_Generator.Data
             modelBuilder.Entity<MonsterTypeTag>()
                 .HasIndex(x => x.Name)
                 .IsUnique();
+
+            // Unika namn (hindrar dubletter)
+            modelBuilder.Entity<Monster>()
+                .HasIndex(x => x.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<LootItem>()
+                .HasIndex(x => x.Name)
+                .IsUnique();
+
         }
     }
 }
