@@ -13,7 +13,7 @@ namespace Dnd_Encounter_Generator
         public static IConfiguration Config { get; private set; } = null!;
         public static IDbContextFactory<AppDbContext> DbFactory { get; private set; } = null!;
 
-        protected override void OnStartup(StartupEventArgs e)
+        protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
@@ -39,6 +39,8 @@ namespace Dnd_Encounter_Generator
             // Om ni hellre vill köra Update-Database manuellt i PM Console, kan ni kommentera bort detta.
             using var db = DbFactory.CreateDbContext();
             db.Database.Migrate();
+
+            await DataSeeder.SeedAsync(DbFactory);
         }
     }
 }
