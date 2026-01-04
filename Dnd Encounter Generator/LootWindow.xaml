@@ -364,7 +364,7 @@
                                            />
 
 
-                                <Border Grid.Column="1"
+                                <Border Grid.Column="2"
                                         Background="#1E2433"
                                         BorderBrush="#2A3245"
                                         BorderThickness="1"

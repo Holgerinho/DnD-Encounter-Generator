@@ -25,7 +25,7 @@ fix party lvl slider                                    []
     - displayable counter                               []
     - shorten length                                    []
 fix text visibility                                     []
-fix value text box sizes (sliders)                      []
+fix value text block sizes (sliders)                    []
 make button for monster/loot in main                    []
 check if datatypes are optimal (ex nvarchar(max) atm)   []
 */
