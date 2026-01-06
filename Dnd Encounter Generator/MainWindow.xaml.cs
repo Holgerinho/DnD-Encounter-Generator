@@ -1,4 +1,4 @@
-﻿using Dnd_Encounter_Generator;
+﻿ using Dnd_Encounter_Generator;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,16 +17,17 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 /* TO DO
-fix Json                                [V]
-fix party size slider                   []
-    - displayable counter               []
-    - shorten length                    []
-fix party lvl slider                    []
-    - displayable counter               []
-    - shorten length                    []
-fix text visibility                     []
-fix value text box sizes (sliders)      []
-make button for monster/loot in main    []
+fix Json                                                [V]
+fix party size slider                                   []
+    - displayable counter                               []
+    - shorten length                                    []
+fix party lvl slider                                    []
+    - displayable counter                               []
+    - shorten length                                    []
+fix text visibility                                     []
+fix value text block sizes (sliders)                    []
+make button for monster/loot in main                    []
+check if datatypes are optimal (ex nvarchar(max) atm)   []
 */
 namespace Dnd_Encounter_Generator
 {

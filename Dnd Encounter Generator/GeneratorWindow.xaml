@@ -189,21 +189,21 @@
                                 <RadioButton Content="Easy"
                                              GroupName="Difficulty"
                                              Margin="0,0,14,0"
-                                             IsChecked="{Binding IsEasy, Mode=TwoWay}"/>
+                                             IsChecked="{Binding IsEasy, Mode=TwoWay}" Foreground="White"/>
 
                                 <RadioButton Content="Medium"
                                              GroupName="Difficulty"
                                              Margin="0,0,14,0"
-                                             IsChecked="{Binding IsMedium, Mode=TwoWay}"/>
+                                             IsChecked="{Binding IsMedium, Mode=TwoWay}" Foreground="White"/>
 
                                 <RadioButton Content="Hard"
                                              GroupName="Difficulty"
                                              Margin="0,0,14,0"
-                                             IsChecked="{Binding IsHard, Mode=TwoWay}"/>
+                                             IsChecked="{Binding IsHard, Mode=TwoWay}" Foreground="White"/>
 
                                 <RadioButton Content="Deadly"
                                              GroupName="Difficulty"
-                                             IsChecked="{Binding IsDeadly, Mode=TwoWay}"/>
+                                             IsChecked="{Binding IsDeadly, Mode=TwoWay}" Foreground="White"/>
                             </StackPanel>
                         </Grid>
                     </GroupBox>
@@ -251,47 +251,47 @@
 
                                 <CheckBox Content="Arctic"
                                     IsChecked="{Binding EnvArctic}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Coast"
                                     IsChecked="{Binding EnvCoast}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Desert"
                                     IsChecked="{Binding EnvDesert}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Forest"
                                     IsChecked="{Binding EnvForest}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Grassland"
                                     IsChecked="{Binding EnvGrassland}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Hill"
                                     IsChecked="{Binding EnvHill}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Mountain"
                                     IsChecked="{Binding EnvMountain}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Swamp"
                                     IsChecked="{Binding EnvSwamp}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Underdark"
                                     IsChecked="{Binding EnvUnderdark}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Underwater"
                                     IsChecked="{Binding EnvUnderwater}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Urban"
                                     IsChecked="{Binding EnvUrban}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                             </UniformGrid>
 
@@ -305,59 +305,59 @@
 
                                 <CheckBox Content="Aberration"
                                     IsChecked="{Binding TagAberration}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Beast"
                                     IsChecked="{Binding TagBeast}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Celestial"
                                     IsChecked="{Binding TagCelestial}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Construct"
                                     IsChecked="{Binding TagConstruct}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Dragon"
                                     IsChecked="{Binding TagDragon}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Elemental"
                                     IsChecked="{Binding TagElemental}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Fey"
                                     IsChecked="{Binding TagFey}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Fiend"
                                     IsChecked="{Binding TagFiend}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Giant"
                                     IsChecked="{Binding TagGiant}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Humanoid"
                                     IsChecked="{Binding TagHumanoid}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Monstrosity"
                                     IsChecked="{Binding TagMonstrosity}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Ooze"
                                     IsChecked="{Binding TagOoze}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Plant"
                                     IsChecked="{Binding TagPlant}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                                 <CheckBox Content="Undead"
                                     IsChecked="{Binding TagUndead}"
-                                    Margin="0,0,0,6"/>
+                                    Margin="0,0,0,6" Foreground="White"/>
 
                             </UniformGrid>
 
@@ -402,16 +402,19 @@
                             <RadioButton Content="No loot"
                                          GroupName="Loot"
                                          Margin="0,0,0,8"
-                                         IsChecked="{Binding LootNone, Mode=TwoWay}"/>
+                                         IsChecked="{Binding LootNone, Mode=TwoWay}"
+                                         Foreground="White"/>
 
                             <RadioButton Content="Gold only"
                                          GroupName="Loot"
                                          Margin="0,0,0,8"
-                                         IsChecked="{Binding LootGoldOnly, Mode=TwoWay}"/>
+                                         IsChecked="{Binding LootGoldOnly, Mode=TwoWay}"
+                                         Foreground="White"/>
 
                             <RadioButton Content="Magical items allowed"
                                          GroupName="Loot"
-                                         IsChecked="{Binding LootMagicAllowed, Mode=TwoWay}"/>
+                                         IsChecked="{Binding LootMagicAllowed, Mode=TwoWay}"
+                                         Foreground="White"/>
                         </StackPanel>
                     </GroupBox>
 

@@ -1,0 +1,19 @@
+﻿INSERT INTO MonsterTypeTags (Name)
+VALUES
+('Aberration'),
+('Beast'),
+('Celestial'),
+('Construct'),
+('Dragon'),
+('Elemental'),
+('Fey'),
+('Fiend'),
+('Giant'),
+('Humanoid'),
+('Monstrosity'),
+('Ooze'),
+('Plant'),
+('Undead');
+
+
+SELECT * FROM MonsterTypeTags;

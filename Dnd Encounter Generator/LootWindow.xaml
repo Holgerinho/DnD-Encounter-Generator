@@ -317,27 +317,29 @@
                                     <RadioButton Content="Non-magical"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityNonMagical, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityNonMagical, Mode=TwoWay}"
+                                                 Foreground="White"/>
                                     <RadioButton Content="Common"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityCommon, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityCommon, Mode=TwoWay}"
+                                                 Foreground="White"/>
                                     <RadioButton Content="Uncommon"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityUncommon, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityUncommon, Mode=TwoWay}" Foreground="White"/>
                                     <RadioButton Content="Rare"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityRare, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityRare, Mode=TwoWay}" Foreground="White"/>
                                     <RadioButton Content="Very Rare"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityVeryRare, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityVeryRare, Mode=TwoWay}" Foreground="White"/>
                                     <RadioButton Content="Legendary"
                                                  GroupName="Rarity"
                                                  Margin="0,0,0,6"
-                                                 IsChecked="{Binding RarityLegendary, Mode=TwoWay}"/>
+                                                 IsChecked="{Binding RarityLegendary, Mode=TwoWay}" Foreground="White"/>
                                 </UniformGrid>
                             </Border>
 
@@ -364,7 +366,7 @@
                                            />
 
 
-                                <Border Grid.Column="1"
+                                <Border Grid.Column="2"
                                         Background="#1E2433"
                                         BorderBrush="#2A3245"
                                         BorderThickness="1"

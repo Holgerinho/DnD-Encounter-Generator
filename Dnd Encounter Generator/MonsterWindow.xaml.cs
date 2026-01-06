@@ -16,25 +16,32 @@ namespace Dnd_Encounter_Generator
 {
     public partial class MonsterWindow : Window
     {
+        private readonly MonsterWindowViewModel _vm = new MonsterWindowViewModel();
+
         public MonsterWindow()
         {
             InitializeComponent();
+
+            DataContext = _vm;
+
+            Loaded += async (_, __) =>
+            {
+                await _vm.LoadAsync();
+            };
         }
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)
         {
             var mainWindow = new MainWindow();
             mainWindow.Show();
-
-            this.Close();
+            Close();
         }
 
         private void Loot_Button_Click(object sender, RoutedEventArgs e)
         {
             var lootWindow = new LootWindow();
             lootWindow.Show();
-
-            this.Close();
+            Close();
         }
     }
 }
