@@ -8,6 +8,8 @@ public class Monster
 
     public string Name { get; set; } = "";      // nvarchar
     public int XP { get; set; }                 // int
+    public int AC { get; set; }     // eller int? om du vill kunna vara tom
+    public int HP { get; set; }
 
     // EF Core navigation (inte kolumner)
     public ICollection<MonsterEnvironmentJT> Environments { get; set; } = new List<MonsterEnvironmentJT>();

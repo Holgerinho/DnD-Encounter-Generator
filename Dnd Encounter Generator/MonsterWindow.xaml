@@ -8,6 +8,7 @@
         Foreground="#EAEAEA">
 
     <!--
+
         UI-layer only (binding-ready). Suggested ViewModel contract:
 
         Collections:
@@ -30,6 +31,7 @@
         - ICommand CancelCommand
         - ICommand HomeCommand (optional)
         - ICommand BackCommand (optional)
+
     -->
 
     <Window.Resources>
