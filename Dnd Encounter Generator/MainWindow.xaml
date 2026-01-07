@@ -5,12 +5,69 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Dnd_Encounter_Generator"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <Label Content="D&amp;D Encounter Generator&#xD;&#xA;Main Menu" HorizontalAlignment="Center" Margin="0,34,0,0" VerticalAlignment="Top"/>
-        <Button Content="Admin Mode" HorizontalAlignment="Left" Margin="203,187,0,0" VerticalAlignment="Top" Click="Admin_View_Button_Click"/>
-        <Button Content="Generate Encounter" HorizontalAlignment="Left" Margin="523,187,0,0" VerticalAlignment="Top" Click="Generate_Encounter_Button_Click"/>
-        <Button Content="Exit" HorizontalAlignment="Center" Margin="0,341,0,0" VerticalAlignment="Top" Click="Exit_Button_Click"/>
+        Title="DnD Encounter Generator"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
 
+    <Grid Margin="32">
+        <!-- Proper grid layout -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Big title -->
+            <RowDefinition Height="*"/>
+            <!-- Main buttons -->
+            <RowDefinition Height="Auto"/>
+            <!-- Exit -->
+        </Grid.RowDefinitions>
+        
+        <!-- HUGE placeholder title at top -->
+        <TextBlock Grid.Row="0"
+                   Text="D&amp;D ENCOUNTER GENERATOR"
+                   HorizontalAlignment="Center"
+                   Margin="0,10,0,24"
+                   FontSize="64"
+                   FontWeight="ExtraBold"
+                   TextAlignment="Center" />
+
+        <!-- Main menu buttons -->
+        <Grid Grid.Row="1" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Admin Mode"
+                    Width="260"
+                    Height="70"
+                    FontSize="22"
+                    Padding="16,10"
+                    Click="Admin_View_Button_Click"/>
+
+            <Button Grid.Column="3"
+                    Content="Generate Encounter"
+                    Width="260"
+                    Height="70"
+                    FontSize="22"
+                    Padding="16,10"
+                    Click="Generate_Encounter_Button_Click"/>
+        </Grid>
+
+        <!-- Exit button -->
+        <Button Grid.Row="2"
+                Content="Exit"
+                HorizontalAlignment="Center"
+                Margin="0,24,0,10"
+                Width="220"
+                Height="60"
+                FontSize="20"
+                Padding="16,10"
+                Click="Exit_Button_Click"/>
     </Grid>
 </Window>
