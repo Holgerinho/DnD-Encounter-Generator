@@ -5,23 +5,27 @@ using Microsoft.EntityFrameworkCore;
 using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
 
-namespace Dnd_Encounter_Generator;
+namespace Dnd_Encounter_Generator.ViewModels;
 
 public class MonsterWindowViewModel : INotifyPropertyChanged
 {
     public ObservableCollection<Monster> Monsters { get; } = new();
 
-    private Monster? _selectedMonster = null;
+    private Monster? _selectedMonster;
     public Monster? SelectedMonster
     {
         get => _selectedMonster;
         set
         {
             if (_selectedMonster == value) return;
+
             _selectedMonster = value;
-            OnPropertyChanged();
+            OnPropertyChanged(); // SelectedMonster
+            OnPropertyChanged(nameof(IsMonsterSelected)); // <-- important
         }
     }
+
+    public bool IsMonsterSelected => SelectedMonster != null;
 
     public async Task LoadAsync()
     {
@@ -36,8 +40,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         foreach (var m in monsters)
             Monsters.Add(m);
 
-        // Viktigt: default ska vara null (ingen selected)
-        SelectedMonster = null;
+        SelectedMonster = null; // ingen selected by default
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

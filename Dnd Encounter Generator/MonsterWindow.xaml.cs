@@ -1,33 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using Dnd_Encounter_Generator.ViewModels;
 
 namespace Dnd_Encounter_Generator
 {
     public partial class MonsterWindow : Window
     {
-        private readonly MonsterWindowViewModel _vm = new MonsterWindowViewModel();
+        private readonly MonsterWindowViewModel _vm = new();
 
         public MonsterWindow()
         {
             InitializeComponent();
 
+            // MVVM-wiring: Window binds to ViewModel
             DataContext = _vm;
 
-            Loaded += async (_, __) =>
-            {
-                await _vm.LoadAsync();
-            };
+            // Load monsters when window is ready
+            Loaded += async (_, __) => await _vm.LoadAsync();
         }
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)
