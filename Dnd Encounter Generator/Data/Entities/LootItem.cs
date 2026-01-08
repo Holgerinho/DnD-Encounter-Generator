@@ -8,4 +8,5 @@ public class LootItem
     public string Description { get; set; } = "";
     public int Value { get; set; }
     public string Rarity { get; set; } = "";
+    public bool AttunementRequired { get; set; }
 }

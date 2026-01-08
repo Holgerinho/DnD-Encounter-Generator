@@ -168,7 +168,63 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- DEFAULT Slider style (fixes invisible thumb) -->
+    <Style TargetType="Slider">
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="100"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Margin="0">
+                        <Track x:Name="PART_Track" IsDirectionReversed="False">
+                            <!-- The "filled" part and background part -->
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge"
+                                          Background="#EAEAEA"
+                                          Height="4"
+                                          BorderThickness="0"
+                                          Focusable="False"/>
+                            </Track.DecreaseRepeatButton>
 
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge"
+                                          Background="#2A2A2A"
+                                          Height="4"
+                                          BorderThickness="0"
+                                          Focusable="False"/>
+                            </Track.IncreaseRepeatButton>
+
+                            <!-- The THUMB (the knob you drag) -->
+                            <Track.Thumb>
+                                <Thumb Width="18"
+                                   Height="18"
+                                   Background="#3A5F8A"
+                                   BorderBrush="#555"
+                                   BorderThickness="1"
+                                   Focusable="False">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="9"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 
 </ResourceDictionary>
