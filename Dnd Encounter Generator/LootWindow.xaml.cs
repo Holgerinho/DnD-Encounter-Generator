@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Dnd_Encounter_Generator.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,9 +17,14 @@ namespace Dnd_Encounter_Generator
 {
     public partial class LootWindow : Window
     {
+        private readonly LootWindowViewModel _vm = new();
         public LootWindow()
         {
             InitializeComponent();
+
+            DataContext = _vm;
+
+            Loaded += async (_, __) => await _vm.LoadAsync();
         }
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)

@@ -213,7 +213,7 @@
                             <!-- Use ListBox for simple selection.
                                  Later: add sorting via CollectionView in VM or CollectionViewSource -->
                             <ListBox ItemsSource="{Binding LootItems}"
-                                     SelectedItem="{Binding SelectedLoot, Mode=TwoWay}"
+                                     SelectedItem="{Binding SelectedLootItem, Mode=TwoWay}"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Foreground="#EAEAEA"
