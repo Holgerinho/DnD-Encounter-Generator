@@ -5,9 +5,32 @@
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowState="Maximized"
-        WindowStartupLocation="CenterScreen"
-        Background="#0F1115"
-        Foreground="#EAEAEA">
+        WindowStartupLocation="CenterScreen">
+
+    <!--
+        UI-layer only (binding-ready). Suggested ViewModel contract:
+
+        Collections:
+        - IEnumerable<MonsterVm> Monsters
+            MonsterVm: Id, Name, HP, AC, XP, Description, + tag booleans (or a tags collection later)
+        - MonsterVm? SelectedMonster
+
+        State:
+        - bool IsMonsterSelected         (SelectedMonster != null)
+        - bool IsEditing
+        - bool IsCreating
+        - bool IsInEditMode             (IsEditing || IsCreating)
+        - string ModeText               ("Viewing ...", "Editing ...", "Creating ...")
+
+        Commands:
+        - ICommand NewCommand
+        - ICommand EditCommand
+        - ICommand DeleteCommand
+        - ICommand SaveCommand
+        - ICommand CancelCommand
+        - ICommand HomeCommand (optional)
+        - ICommand BackCommand (optional)
+    -->
 
     <Window.Resources>
         <!-- Rounded button style -->
@@ -101,8 +124,8 @@
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="10,6"/>
         </Style>
-
-        <!-- Editable pill textbox (looks like TextBlock but clickable/editable) -->
+    
+        <!-- Editable pill textbox -->
         <Style x:Key="ValuePillTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -114,7 +137,6 @@
             <Setter Property="Width" Value="44"/>
         </Style>
     </Window.Resources>
-
     <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -188,8 +210,8 @@
                                 IsEnabled="{Binding IsMonsterSelected}"/>
 
                         <Button Content="Delete"
-                                Command="{Binding DeleteCommand}"
                                 Style="{StaticResource DangerButtonStyle}"
+                                Command="{Binding DeleteCommand}"
                                 IsEnabled="{Binding IsMonsterSelected}"/>
                     </StackPanel>
 
@@ -208,11 +230,47 @@
 
                             <ListBox ItemsSource="{Binding Monsters}"
                                      SelectedItem="{Binding SelectedMonster, Mode=TwoWay}"
-                                     DisplayMemberPath="Name"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Foreground="#EAEAEA"
-                                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="10"
+                                                Padding="10,8"
+                                                Margin="0,0,0,6"
+                                                Background="#151925"
+                                                BorderBrush="#2A3245"
+                                                BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"/>
+                                                    <TextBlock Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               Text="{Binding XP, StringFormat=XP: {0}}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding HP, StringFormat=HP: {0}}"
+                                                               Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding AC, StringFormat=AC: {0}}"
+                                                               Foreground="#AAB3C5"
+                                                               FontSize="12"
+                                                               HorizontalAlignment="Right"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </DockPanel>
                     </Border>
 
@@ -282,12 +340,12 @@
                                                 IsSnapToTickEnabled="False"
                                                 Value="{Binding SelectedMonster.HP, Mode=TwoWay}"
                                                 IsEnabled="{Binding IsInEditMode}"
-                                                Margin="0,0,2,0"/>
-
+                                                Margin="0,0,10,0"/>
                                         <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.HP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                     IsEnabled="{Binding IsInEditMode}"/>
+                                                       Text="{Binding SelectedMonster.HP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -308,11 +366,11 @@
                                                 Value="{Binding SelectedMonster.AC, Mode=TwoWay}"
                                                 IsEnabled="{Binding IsInEditMode}"
                                                 Margin="0,0,10,0"/>
-
                                         <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.AC, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                     IsEnabled="{Binding IsInEditMode}"/>
+                                                       Text="{Binding SelectedMonster.AC, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -333,11 +391,11 @@
                                                 Value="{Binding SelectedMonster.XP, Mode=TwoWay}"
                                                 IsEnabled="{Binding IsInEditMode}"
                                                 Margin="0,0,10,0"/>
-
                                         <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                     IsEnabled="{Binding IsInEditMode}"/>
+                                                       Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -345,6 +403,7 @@
 
                             <TextBlock Text="Description (optional)" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
+                                     Text="{Binding SelectedMonster.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"
                                      Height="100"
@@ -373,17 +432,17 @@
                                                    FontWeight="SemiBold"
                                                    Margin="0,0,0,8"/>
                                         <UniformGrid Columns="2">
-                                            <CheckBox Content="Arctic"      IsChecked="{Binding SelectedMonster.EnvArctic}"      Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Coast"       IsChecked="{Binding SelectedMonster.EnvCoast}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Desert"      IsChecked="{Binding SelectedMonster.EnvDesert}"      Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Forest"      IsChecked="{Binding SelectedMonster.EnvForest}"      Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Grassland"   IsChecked="{Binding SelectedMonster.EnvGrassland}"   Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Hill"        IsChecked="{Binding SelectedMonster.EnvHill}"        Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Mountain"    IsChecked="{Binding SelectedMonster.EnvMountain}"    Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Swamp"       IsChecked="{Binding SelectedMonster.EnvSwamp}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Underdark"   IsChecked="{Binding SelectedMonster.EnvUnderdark}"   Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Underwater"  IsChecked="{Binding SelectedMonster.EnvUnderwater}"  Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Urban"       IsChecked="{Binding SelectedMonster.EnvUrban}"       Margin="0,0,0,6" Foreground="White"/>
+                                            <CheckBox Content="Arctic"      IsChecked="{Binding SelectedMonster.EnvArctic}"      Margin="0,0,0,6"/>
+                                            <CheckBox Content="Coast"       IsChecked="{Binding SelectedMonster.EnvCoast}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Desert"      IsChecked="{Binding SelectedMonster.EnvDesert}"      Margin="0,0,0,6"/>
+                                            <CheckBox Content="Forest"      IsChecked="{Binding SelectedMonster.EnvForest}"      Margin="0,0,0,6"/>
+                                            <CheckBox Content="Grassland"   IsChecked="{Binding SelectedMonster.EnvGrassland}"   Margin="0,0,0,6"/>
+                                            <CheckBox Content="Hill"        IsChecked="{Binding SelectedMonster.EnvHill}"        Margin="0,0,0,6"/>
+                                            <CheckBox Content="Mountain"    IsChecked="{Binding SelectedMonster.EnvMountain}"    Margin="0,0,0,6"/>
+                                            <CheckBox Content="Swamp"       IsChecked="{Binding SelectedMonster.EnvSwamp}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Underdark"   IsChecked="{Binding SelectedMonster.EnvUnderdark}"   Margin="0,0,0,6"/>
+                                            <CheckBox Content="Underwater"  IsChecked="{Binding SelectedMonster.EnvUnderwater}"  Margin="0,0,0,6"/>
+                                            <CheckBox Content="Urban"       IsChecked="{Binding SelectedMonster.EnvUrban}"       Margin="0,0,0,6"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
@@ -401,20 +460,20 @@
                                                    FontWeight="SemiBold"
                                                    Margin="0,0,0,8"/>
                                         <UniformGrid Columns="2">
-                                            <CheckBox Content="Aberration"  IsChecked="{Binding SelectedMonster.TagAberration}"  Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Beast"       IsChecked="{Binding SelectedMonster.TagBeast}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Celestial"   IsChecked="{Binding SelectedMonster.TagCelestial}"   Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Construct"   IsChecked="{Binding SelectedMonster.TagConstruct}"   Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Dragon"      IsChecked="{Binding SelectedMonster.TagDragon}"      Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Elemental"   IsChecked="{Binding SelectedMonster.TagElemental}"   Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Fey"         IsChecked="{Binding SelectedMonster.TagFey}"         Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Fiend"       IsChecked="{Binding SelectedMonster.TagFiend}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Giant"       IsChecked="{Binding SelectedMonster.TagGiant}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Humanoid"    IsChecked="{Binding SelectedMonster.TagHumanoid}"    Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Monstrosity" IsChecked="{Binding SelectedMonster.TagMonstrosity}" Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Ooze"        IsChecked="{Binding SelectedMonster.TagOoze}"        Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Plant"       IsChecked="{Binding SelectedMonster.TagPlant}"       Margin="0,0,0,6" Foreground="White"/>
-                                            <CheckBox Content="Undead"      IsChecked="{Binding SelectedMonster.TagUndead}"      Margin="0,0,0,6" Foreground="White"/>
+                                            <CheckBox Content="Aberration"  IsChecked="{Binding SelectedMonster.TagAberration}"  Margin="0,0,0,6"/>
+                                            <CheckBox Content="Beast"       IsChecked="{Binding SelectedMonster.TagBeast}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Celestial"   IsChecked="{Binding SelectedMonster.TagCelestial}"   Margin="0,0,0,6"/>
+                                            <CheckBox Content="Construct"   IsChecked="{Binding SelectedMonster.TagConstruct}"   Margin="0,0,0,6"/>
+                                            <CheckBox Content="Dragon"      IsChecked="{Binding SelectedMonster.TagDragon}"      Margin="0,0,0,6"/>
+                                            <CheckBox Content="Elemental"   IsChecked="{Binding SelectedMonster.TagElemental}"   Margin="0,0,0,6"/>
+                                            <CheckBox Content="Fey"         IsChecked="{Binding SelectedMonster.TagFey}"         Margin="0,0,0,6"/>
+                                            <CheckBox Content="Fiend"       IsChecked="{Binding SelectedMonster.TagFiend}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Giant"       IsChecked="{Binding SelectedMonster.TagGiant}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Humanoid"    IsChecked="{Binding SelectedMonster.TagHumanoid}"    Margin="0,0,0,6"/>
+                                            <CheckBox Content="Monstrosity" IsChecked="{Binding SelectedMonster.TagMonstrosity}" Margin="0,0,0,6"/>
+                                            <CheckBox Content="Ooze"        IsChecked="{Binding SelectedMonster.TagOoze}"        Margin="0,0,0,6"/>
+                                            <CheckBox Content="Plant"       IsChecked="{Binding SelectedMonster.TagPlant}"       Margin="0,0,0,6"/>
+                                            <CheckBox Content="Undead"      IsChecked="{Binding SelectedMonster.TagUndead}"      Margin="0,0,0,6"/>
                                         </UniformGrid>
                                     </StackPanel>
                                 </Border>
