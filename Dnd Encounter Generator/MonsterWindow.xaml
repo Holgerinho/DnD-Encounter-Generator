@@ -357,7 +357,6 @@
 
                             <TextBlock Text="Description (optional)" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedMonster.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"
                                      Height="100"
