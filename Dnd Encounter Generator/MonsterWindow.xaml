@@ -203,8 +203,8 @@
                                 IsEnabled="{Binding IsMonsterSelected}"/>
 
                         <Button Content="Delete"
-                                Style="{StaticResource RoundedButton}"
                                 Command="{Binding DeleteCommand}"
+                                Style="{StaticResource DangerButtonStyle}"
                                 IsEnabled="{Binding IsMonsterSelected}"/>
                     </StackPanel>
 
