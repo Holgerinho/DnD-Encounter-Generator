@@ -430,32 +430,22 @@ public static class DataSeeder
             new LootItem { Name = "Boots of False Tracks", Rarity = "Common", Value = 50, Description = "Leaves tracks of another humanoid type." },
             new LootItem { Name = "Candle of the Deep", Rarity = "Common", Value = 25, Description = "Not extinguished when immersed in water." },
             new LootItem { Name = "Cast-off Armor", Rarity = "Common", Value = 75, Description = "Can be doffed as an action." },
-
             new LootItem { Name = "Charlatan's Die", Rarity = "Common", Value = 50, Description = "Control the result of the die roll.", AttunementRequired = true },
-
             new LootItem { Name = "Cloak of Billowing", Rarity = "Common", Value = 20, Description = "Can billow dramatically." },
             new LootItem { Name = "Cloak of Many Fashions", Rarity = "Common", Value = 25, Description = "Changes style, color, and quality." },
             new LootItem { Name = "Clockwork Amulet", Rarity = "Common", Value = 50, Description = "Once per day, treat an attack roll as a 10." },
             new LootItem { Name = "Clothes of Mending", Rarity = "Common", Value = 30, Description = "Magically repairs itself." },
-
             new LootItem { Name = "Dark Shard Amulet", Rarity = "Common", Value = 75, Description = "Allows casting a warlock cantrip.", AttunementRequired = true },
-
             new LootItem { Name = "Dread Helm", Rarity = "Common", Value = 25, Description = "Eyes glow red while worn." },
             new LootItem { Name = "Ear Horn of Hearing", Rarity = "Common", Value = 20, Description = "Suppresses the deafened condition." },
             new LootItem { Name = "Enduring Spellbook", Rarity = "Common", Value = 50, Description = "Cannot be damaged by fire, water, or age." },
-
             new LootItem { Name = "Ersatz Eye", Rarity = "Common", Value = 100, Description = "Replaces a missing eye.", AttunementRequired = true },
-
             new LootItem { Name = "Hat of Vermin", Rarity = "Common", Value = 25, Description = "Summons small animals." },
-
             new LootItem { Name = "Hat of Wizardry", Rarity = "Common", Value = 75, Description = "Allows casting a wizard cantrip.", AttunementRequired = true },
-
             new LootItem { Name = "Heward's Handy Spice Pouch", Rarity = "Common", Value = 20, Description = "Produces seasoning." },
             new LootItem { Name = "Horn of Silent Alarm", Rarity = "Common", Value = 30, Description = "Only a specific creature hears it." },
-
             new LootItem { Name = "Instrument of Illusions", Rarity = "Common", Value = 75, Description = "Creates harmless visual illusions.", AttunementRequired = true },
             new LootItem { Name = "Instrument of Scribing", Rarity = "Common", Value = 75, Description = "Writes magical messages.", AttunementRequired = true },
-
             new LootItem { Name = "Lock of Trickery", Rarity = "Common", Value = 40, Description = "Imposes disadvantage on lockpicking." },
             new LootItem { Name = "Moon-touched Sword", Rarity = "Common", Value = 100, Description = "Emits light." },
             new LootItem { Name = "Mystery Key", Rarity = "Common", Value = 10, Description = "Has a small chance to unlock a lock." },
@@ -471,154 +461,125 @@ public static class DataSeeder
             new LootItem { Name = "Tankard of Sobriety", Rarity = "Common", Value = 15, Description = "Drink alcohol without getting drunk." },
             new LootItem { Name = "Unbreakable Arrow", Rarity = "Common", Value = 5, Description = "Cannot be broken." },
             new LootItem { Name = "Wand of Smiles", Rarity = "Common", Value = 25, Description = "Forces a humanoid to smile." },
-
             new LootItem { Name = "Adamantine Armor", Rarity = "Uncommon", Value = 500, Description = "Critical hits against you become normal hits." },
             new LootItem { Name = "Alchemy Jug", Rarity = "Uncommon", Value = 300, Description = "Produces various liquids once per day." },
-
             new LootItem { Name = "Amulet of Proof against Detection and Location", Rarity = "Uncommon", Value = 400, Description = "You are hidden from divination magic.", AttunementRequired = true },
-
             new LootItem { Name = "Bag of Holding", Rarity = "Uncommon", Value = 400, Description = "Holds far more than its exterior size." },
             new LootItem { Name = "Bag of Tricks", Rarity = "Uncommon", Value = 350, Description = "Summons random animals." },
             new LootItem { Name = "Boots of Elvenkind", Rarity = "Uncommon", Value = 250, Description = "Your steps make no sound." },
-
             new LootItem { Name = "Boots of Striding and Springing", Rarity = "Uncommon", Value = 300, Description = "Your movement speed is increased.", AttunementRequired = true },
             new LootItem { Name = "Boots of the Winterlands", Rarity = "Uncommon", Value = 300, Description = "Resistant to cold and cold climates.", AttunementRequired = true },
             new LootItem { Name = "Bracers of Archery", Rarity = "Uncommon", Value = 350, Description = "Bonus damage with bows.", AttunementRequired = true },
             new LootItem { Name = "Brooch of Shielding", Rarity = "Uncommon", Value = 300, Description = "Resistance to force damage.", AttunementRequired = true },
-
             new LootItem { Name = "Broom of Flying", Rarity = "Uncommon", Value = 400, Description = "Allows you to fly." },
             new LootItem { Name = "Cap of Water Breathing", Rarity = "Uncommon", Value = 250, Description = "Allows breathing underwater." },
             new LootItem { Name = "Circlet of Blasting", Rarity = "Uncommon", Value = 300, Description = "Can cast scorching ray." },
-
             new LootItem { Name = "Cloak of Elvenkind", Rarity = "Uncommon", Value = 350, Description = "Improves stealth and concealment.", AttunementRequired = true },
             new LootItem { Name = "Cloak of Protection", Rarity = "Uncommon", Value = 400, Description = "Grants +1 bonus to AC and saving throws.", AttunementRequired = true },
-
             new LootItem { Name = "Decanter of Endless Water", Rarity = "Uncommon", Value = 350, Description = "Produces water endlessly." },
             new LootItem { Name = "Driftglobe", Rarity = "Uncommon", Value = 200, Description = "Floating light source." },
             new LootItem { Name = "Dust of Disappearance", Rarity = "Uncommon", Value = 300, Description = "Grants invisibility briefly." },
             new LootItem { Name = "Eversmoking Bottle", Rarity = "Uncommon", Value = 300, Description = "Creates thick smoke." },
-
             new LootItem { Name = "Eyes of Charming", Rarity = "Uncommon", Value = 300, Description = "Can charm humanoids.", AttunementRequired = true },
             new LootItem { Name = "Eyes of the Eagle", Rarity = "Uncommon", Value = 300, Description = "Advantage on Perception checks relying on sight.", AttunementRequired = true },
             new LootItem { Name = "Gauntlets of Ogre Power", Rarity = "Uncommon", Value = 400, Description = "Sets Strength score to 19.", AttunementRequired = true },
-
             new LootItem { Name = "Gloves of Thievery", Rarity = "Uncommon", Value = 250, Description = "Grants bonuses to Sleight of Hand and lockpicking." },
             new LootItem { Name = "Goggles of Night", Rarity = "Uncommon", Value = 300, Description = "Grants darkvision." },
-
             new LootItem { Name = "Hat of Disguise", Rarity = "Uncommon", Value = 300, Description = "Allows casting disguise self.", AttunementRequired = true },
             new LootItem { Name = "Headband of Intellect", Rarity = "Uncommon", Value = 400, Description = "Sets Intelligence score to 19.", AttunementRequired = true },
-
             new LootItem { Name = "Helm of Comprehending Languages", Rarity = "Uncommon", Value = 250, Description = "Understand all spoken languages." },
             new LootItem { Name = "Immovable Rod", Rarity = "Uncommon", Value = 350, Description = "Can be fixed in place magically." },
             new LootItem { Name = "Lantern of Revealing", Rarity = "Uncommon", Value = 300, Description = "Reveals invisible creatures." },
             new LootItem { Name = "Mithral Armor", Rarity = "Uncommon", Value = 400, Description = "No Stealth disadvantage." },
-
             new LootItem { Name = "Necklace of Adaptation", Rarity = "Uncommon", Value = 300, Description = "Allows breathing in any environment.", AttunementRequired = true },
             new LootItem { Name = "Pearl of Power", Rarity = "Uncommon", Value = 350, Description = "Regain a spell slot.", AttunementRequired = true },
-
             new LootItem { Name = "Periapt of Health", Rarity = "Uncommon", Value = 300, Description = "You are immune to disease." },
             new LootItem { Name = "Potion of Fire Breath", Rarity = "Uncommon", Value = 200, Description = "Allows you to exhale fire." },
             new LootItem { Name = "Potion of Growth", Rarity = "Uncommon", Value = 200, Description = "Gain the effects of enlarge." },
             new LootItem { Name = "Quiver of Ehlonna", Rarity = "Uncommon", Value = 350, Description = "Stores large amounts of gear." },
-
             new LootItem { Name = "Ring of Jumping", Rarity = "Uncommon", Value = 300, Description = "Allows casting jump.", AttunementRequired = true },
-
             new LootItem { Name = "Ring of Swimming", Rarity = "Uncommon", Value = 250, Description = "Grants a swimming speed." },
             new LootItem { Name = "Robe of Useful Items", Rarity = "Uncommon", Value = 350, Description = "Contains magical patches with items." },
             new LootItem { Name = "Rope of Climbing", Rarity = "Uncommon", Value = 300, Description = "Moves and knots on command." },
             new LootItem { Name = "Sending Stones", Rarity = "Uncommon", Value = 300, Description = "Allows long-distance communication." },
-
             new LootItem { Name = "Slippers of Spider Climbing", Rarity = "Uncommon", Value = 350, Description = "Allows walking on walls.", AttunementRequired = true },
-
             new LootItem { Name = "Stone of Good Luck (Luckstone)", Rarity = "Uncommon", Value = 400, Description = "Grants bonus to ability checks and saves.", AttunementRequired = true },
-
             new LootItem { Name = "Wand of Magic Missiles", Rarity = "Uncommon", Value = 350, Description = "Casts magic missile." },
-
             new LootItem { Name = "Weapon of Warning", Rarity = "Uncommon", Value = 400, Description = "Grants advantage on initiative and prevents surprise.", AttunementRequired = true },
-
             new LootItem { Name = "Winged Boots", Rarity = "Uncommon", Value = 450, Description = "Allows flight for a limited time.", AttunementRequired = true },
-
             new LootItem { Name = "Amulet of Health", Rarity = "Rare", Value = 2000, Description = "Your Constitution score is 19 while you wear this amulet.", AttunementRequired = true },
             new LootItem { Name = "Armor of Resistance", Rarity = "Rare", Value = 2500, Description = "Grants resistance to one type of damage.", AttunementRequired = true },
-
             new LootItem { Name = "Arrow-Catching Shield", Rarity = "Rare", Value = 3000, Description = "Grants bonuses to AC against ranged attacks.", AttunementRequired = true },
-
             new LootItem { Name = "Bag of Beans", Rarity = "Rare", Value = 2500, Description = "Planting or spilling the beans causes unpredictable magical effects." },
             new LootItem { Name = "Bead of Force", Rarity = "Rare", Value = 3000, Description = "Creates a powerful force explosion and containment sphere." },
-
             new LootItem { Name = "Belt of Dwarvenkind", Rarity = "Rare", Value = 3500, Description = "Grants bonuses related to dwarves and Constitution.", AttunementRequired = true },
-
             new LootItem { Name = "Berserker Axe", Rarity = "Rare", Value = 2500, Description = "A powerful but cursed magical axe.", AttunementRequired = true },
-
             new LootItem { Name = "Boots of Speed", Rarity = "Rare", Value = 3000, Description = "Doubles your movement speed for a short duration.", AttunementRequired = true },
-
             new LootItem { Name = "Bracers of Defense", Rarity = "Rare", Value = 3500, Description = "Grants +2 bonus to AC while not wearing armor or shield.", AttunementRequired = true },
-
             new LootItem { Name = "Cape of the Mountebank", Rarity = "Rare", Value = 2500, Description = "Allows casting dimension door." },
-
             new LootItem { Name = "Cloak of Displacement", Rarity = "Rare", Value = 3500, Description = "Attackers have disadvantage against you.", AttunementRequired = true },
             new LootItem { Name = "Cloak of the Bat", Rarity = "Rare", Value = 3000, Description = "Grants bat-like abilities including flight.", AttunementRequired = true },
-
             new LootItem { Name = "Cube of Force", Rarity = "Rare", Value = 4000, Description = "Creates barriers of magical force.", AttunementRequired = true },
-
             new LootItem { Name = "Daern's Instant Fortress", Rarity = "Rare", Value = 5000, Description = "Transforms into a massive fortified tower." },
             new LootItem { Name = "Dagger of Venom", Rarity = "Rare", Value = 2500, Description = "Weapon that can deal poison damage once per day." },
             new LootItem { Name = "Dimensional Shackles", Rarity = "Rare", Value = 2000, Description = "Prevents extradimensional movement." },
             new LootItem { Name = "Dragon Slayer", Rarity = "Rare", Value = 3500, Description = "Deals extra damage to dragons." },
             new LootItem { Name = "Elixir of Health", Rarity = "Rare", Value = 2000, Description = "Cures diseases and conditions when consumed." },
             new LootItem { Name = "Elven Chain", Rarity = "Rare", Value = 3000, Description = "Light armor granting proficiency and AC bonus." },
-
             new LootItem { Name = "Flame Tongue", Rarity = "Rare", Value = 4000, Description = "Weapon that deals extra fire damage.", AttunementRequired = true },
-
             new LootItem { Name = "Gem of Seeing", Rarity = "Rare", Value = 3000, Description = "Grants truesight for a limited time.", AttunementRequired = true },
-
             new LootItem { Name = "Giant Slayer", Rarity = "Rare", Value = 3500, Description = "Deals extra damage to giants." },
-
             new LootItem { Name = "Helm of Teleportation", Rarity = "Rare", Value = 4000, Description = "Allows casting teleport.", AttunementRequired = true },
-
             new LootItem { Name = "Heward's Handy Haversack", Rarity = "Rare", Value = 2500, Description = "Extra-dimensional backpack with easy access." },
             new LootItem { Name = "Horn of Blasting", Rarity = "Rare", Value = 3000, Description = "Creates destructive sonic blasts." },
-
             new LootItem { Name = "Mace of Disruption", Rarity = "Rare", Value = 3500, Description = "Deals radiant damage to undead and fiends.", AttunementRequired = true },
-
             new LootItem { Name = "Mantle of Spell Resistance", Rarity = "Rare", Value = 4000, Description = "Grants advantage on saving throws against spells.", AttunementRequired = true },
-
             new LootItem { Name = "Necklace of Fireballs", Rarity = "Rare", Value = 3000, Description = "Contains beads that cast fireball." },
             new LootItem { Name = "Periapt of Proof against Poison", Rarity = "Rare", Value = 2500, Description = "Grants immunity to poison." },
             new LootItem { Name = "Portable Hole", Rarity = "Rare", Value = 4000, Description = "Creates an extradimensional storage space." },
-
             new LootItem { Name = "Ring of Evasion", Rarity = "Rare", Value = 3500, Description = "Allows turning failed Dexterity saves into successes.", AttunementRequired = true },
             new LootItem { Name = "Ring of Protection", Rarity = "Rare", Value = 3500, Description = "Grants +1 bonus to AC and saving throws.", AttunementRequired = true },
             new LootItem { Name = "Ring of Spell Storing", Rarity = "Rare", Value = 4000, Description = "Stores spells for later use.", AttunementRequired = true },
-
             new LootItem { Name = "Robe of Eyes", Rarity = "Rare", Value = 3500, Description = "Grants superior vision and awareness.", AttunementRequired = true },
             new LootItem { Name = "Rod of Rulership", Rarity = "Rare", Value = 3000, Description = "Can charm and command creatures.", AttunementRequired = true },
-
             new LootItem { Name = "Staff of Healing", Rarity = "Rare", Value = 4000, Description = "Casts healing spells.", AttunementRequired = true },
             new LootItem { Name = "Staff of the Woodlands", Rarity = "Rare", Value = 4500, Description = "Grants druidic magic and nature control.", AttunementRequired = true },
-
             new LootItem { Name = "Sun Blade", Rarity = "Rare", Value = 4500, Description = "Radiant sword effective against undead.", AttunementRequired = true },
-
             new LootItem { Name = "Sword of Life Stealing", Rarity = "Rare", Value = 3500, Description = "Steals life force on critical hits.", AttunementRequired = true },
-
             new LootItem { Name = "Wand of Fireballs", Rarity = "Rare", Value = 3500, Description = "Casts fireball spells.", AttunementRequired = true },
-
             new LootItem { Name = "Wings of Flying", Rarity = "Rare", Value = 4000, Description = "Grants a flying speed for a limited time.", AttunementRequired = true },
-
             };
+        // =========================
+        // Loot Items (UPSERT)
+        // =========================
 
-        // Add only missing loot items
-        var missingLootItems = allLootItems
-            .Where(i => !existingLootItemSet.Contains(i.Name))
-            .ToList();
+        // 1) Hämta alla loot items som redan finns i DB
+        var dbLootItems = await db.LootItems.ToListAsync();
 
-        if (missingLootItems.Count > 0)
+        // 2) Map: Name -> LootItem (case-insensitive)
+        var dbLootByName = dbLootItems
+            .ToDictionary(i => i.Name, StringComparer.OrdinalIgnoreCase);
+
+        // 3) UPSERT: uppdatera om finns, annars lägg till
+        foreach (var loot in allLootItems)
         {
-            db.LootItems.AddRange(missingLootItems);
+            if (dbLootByName.TryGetValue(loot.Name, out var existing))
+            {
+                existing.Rarity = loot.Rarity;
+                existing.AttunementRequired = loot.AttunementRequired;
+
+                // Valfritt: om ni vill att seedern ska "äga" Value/Description också
+                existing.Value = loot.Value;
+                existing.Description = loot.Description;
+            }
+            else
+            {
+                db.LootItems.Add(loot);
+                dbLootByName[loot.Name] = loot;
+            }
         }
 
         await db.SaveChangesAsync();
-
 
         // =========================
         // Junctions: Monster ↔ Environment / Type
