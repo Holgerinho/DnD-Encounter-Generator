@@ -293,7 +293,7 @@
                             <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
                                      Text="{Binding SelectedLoot.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsReadOnly="{Binding IsInEditMode}"
+                                     IsEnabled="{Binding IsInEditMode}"
                                      Margin="0,0,0,12"/>
 
                             <TextBlock Text="Rarity" Style="{StaticResource FieldLabel}"/>
@@ -370,7 +370,7 @@
                                      TextWrapping="Wrap"
                                      Height="120"
                                      VerticalScrollBarVisibility="Auto"
-                                     IsReadOnly="{Binding IsInEditMode}"
+                                     IsEnabled="{Binding IsInEditMode}"
                                      Margin="0,0,0,12"/>
                             
 
