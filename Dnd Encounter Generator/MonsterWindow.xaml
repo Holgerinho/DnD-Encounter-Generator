@@ -139,6 +139,9 @@
             <Setter Property="Width" Value="44"/>
         </Style>
     </Window.Resources>
+    
+    
+    
     <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -212,9 +215,10 @@
                                 IsEnabled="{Binding IsMonsterSelected}"/>
 
                         <Button Content="Delete"
-                                Style="{StaticResource DangerButtonStyle}"
+                                Style="{StaticResource RoundedButton}"
                                 Command="{Binding DeleteCommand}"
-                                IsEnabled="{Binding IsMonsterSelected}"/>
+                                IsEnabled="{Binding IsMonsterSelected}"
+                                Background="DarkRed"/>
                     </StackPanel>
 
                     <!-- List -->
