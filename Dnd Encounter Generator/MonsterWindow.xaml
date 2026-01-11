@@ -322,7 +322,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.HP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="60"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -347,7 +349,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.AC, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="60"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -372,7 +376,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="65"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
