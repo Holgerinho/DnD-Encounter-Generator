@@ -17,6 +17,8 @@ namespace Dnd_Encounter_Generator
         {
             InitializeComponent();
 
+            Closing += LootWindow_Closing;
+
             DataContext = _vm;
 
             Loaded += async (_, __) => await _vm.LoadAsync();
@@ -27,6 +29,7 @@ namespace Dnd_Encounter_Generator
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)
         {
+            if (BlockIfUnsaved()) return;
             var mainWindow = new MainWindow();
             mainWindow.Show();
             Close();
@@ -34,6 +37,7 @@ namespace Dnd_Encounter_Generator
 
         private void Monster_Button_Click(object sender, RoutedEventArgs e)
         {
+            if (BlockIfUnsaved()) return;
             var monsterWindow = new MonsterWindow();
             monsterWindow.Show();
             Close();
@@ -73,5 +77,69 @@ namespace Dnd_Encounter_Generator
             if (!_digitsOnly.IsMatch(text))
                 e.CancelCommand();
         }
+
+        private void LootWindow_Deactivated(object? sender, EventArgs e)
+        {
+            if (_vm.IsInEditMode && _vm.HasUnsavedChanges)
+            {
+                _vm.RequireSaveOrCancelAttention();
+
+                // Försök ta tillbaka fokus (valfritt men matchar ditt "hindras")
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    Activate();
+                    Focus();
+                }));
+            }
+        }
+        private void LootListBox_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            // Om vi har osparade ändringar: stoppa list-klick helt
+            if (_vm.IsInEditMode && _vm.HasUnsavedChanges)
+            {
+                e.Handled = true; // <-- stoppar selection change
+                _vm.RequireSaveOrCancelAttention();
+                return;
+            }
+        }
+
+        private void LootListBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            // Stoppa navigation med piltangenter/page up/down etc när osparat finns
+            if (!(_vm.IsInEditMode && _vm.HasUnsavedChanges))
+                return;
+
+            // Dessa tangenter kan byta selection
+            if (e.Key == Key.Up ||
+                e.Key == Key.Down ||
+                e.Key == Key.PageUp ||
+                e.Key == Key.PageDown ||
+                e.Key == Key.Home ||
+                e.Key == Key.End)
+            {
+                e.Handled = true;
+                _vm.RequireSaveOrCancelAttention();
+            }
+        }
+
+        private bool BlockIfUnsaved()
+        {
+            if (_vm.IsInEditMode && _vm.HasUnsavedChanges)
+            {
+                _vm.RequireSaveOrCancelAttention();
+                return true; // blockera action
+            }
+
+            return false; // ok att fortsätta
+        }
+        private void LootWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_vm.IsInEditMode && _vm.HasUnsavedChanges)
+            {
+                _vm.RequireSaveOrCancelAttention();
+                e.Cancel = true; // stoppa stängning
+            }
+        }
+
     }
 }
