@@ -86,6 +86,9 @@ namespace Dnd_Encounter_Generator.Migrations
                     b.Property<int>("AC")
                         .HasColumnType("int");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("HP")
                         .HasColumnType("int");
 

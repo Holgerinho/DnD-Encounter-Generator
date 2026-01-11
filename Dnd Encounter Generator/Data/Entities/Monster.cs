@@ -11,6 +11,7 @@ public class Monster
     public int XP { get; set; }
     public int AC { get; set; }
     public int HP { get; set; }
+    public string? Description { get; set; }
 
     // === Navigation Properties (EF Core) ===
     public ICollection<MonsterEnvironmentJT> Environments { get; set; } = new List<MonsterEnvironmentJT>();
