@@ -18,7 +18,7 @@
         <Setter Property="Background" Value="{StaticResource AppBgBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource AppFgBrush}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontSize" Value="14"/>
 
         <!-- ❌ Can't be set here (causes XDG0041). Set on each Window instead.
              Example: WindowStartupLocation="CenterScreen"
@@ -28,7 +28,7 @@
 
     <!-- DEFAULT Grid style (optional, mild) -->
     <Style TargetType="Grid">
-        <Setter Property="Margin" Value="16"/>
+        <Setter Property="Margin" Value="4"/>
     </Style>
 
     <!-- DEFAULT ListBox style -->
@@ -38,7 +38,7 @@
         <Setter Property="BorderBrush" Value="#333"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="6"/>
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
     </Style>
 
