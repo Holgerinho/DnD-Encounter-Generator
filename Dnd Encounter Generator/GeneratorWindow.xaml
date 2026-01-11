@@ -134,11 +134,12 @@
                                        Margin="0,0,12,10"/>
 
                             <Slider Grid.Row="0" Grid.Column="1"
-                                    Minimum="1" Maximum="7"
-                                    TickFrequency="1"
-                                    IsSnapToTickEnabled="True"
-                                    Value="{Binding PartySize, Mode=TwoWay}"
-                                    Margin="0,0,12,10"/>
+                                Minimum="1" Maximum="10"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding PartySize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Margin="0,0,12,10"/>
+
 
                             <Border Grid.Row="0" Grid.Column="2"
                                     Background="#1E2433"
@@ -158,12 +159,13 @@
                                        VerticalAlignment="Center"
                                        Margin="0,0,12,10"/>
 
+                            <!-- Party level slider: change max to 3 + update trigger -->
                             <Slider Grid.Row="1" Grid.Column="1"
-                                    Minimum="1" Maximum="20"
-                                    TickFrequency="1"
-                                    IsSnapToTickEnabled="True"
-                                    Value="{Binding PartyLevel, Mode=TwoWay}"
-                                    Margin="0,0,12,10"/>
+                                        Minimum="1" Maximum="3"
+                                        TickFrequency="1"
+                                        IsSnapToTickEnabled="True"
+                                        Value="{Binding PartyLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        Margin="0,0,12,10"/>
 
                             <Border Grid.Row="1" Grid.Column="2"
                                     Background="#1E2433"

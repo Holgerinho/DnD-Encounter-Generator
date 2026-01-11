@@ -1,4 +1,5 @@
 ﻿using Dnd_Encounter_Generator;
+using Dnd_Encounter_Generator.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,9 @@ namespace Dnd_Encounter_Generator
         public GeneratorWindow()
         {
             InitializeComponent();
+
+            // MVP: set DataContext här så bindings i XAML faktiskt funkar
+            DataContext = new GeneratorWindowViewModel();
         }
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)
