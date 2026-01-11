@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Microsoft.EntityFrameworkCore;
 using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
+using Dnd_Encounter_Generator.Commands;
 
 namespace Dnd_Encounter_Generator.ViewModels;
 

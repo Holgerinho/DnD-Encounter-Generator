@@ -1,6 +1,7 @@
 ﻿using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
 using Dnd_Encounter_Generator.Data.Junctions;
+using Dnd_Encounter_Generator.Commands;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -25,6 +26,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             _selectedMonster = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsMonsterSelected));
+            OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(ModeText));
 
             // Uppdatera command states
             ((RelayCommand)EditCommand).RaiseCanExecuteChanged();
@@ -88,8 +91,9 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (IsCreating) return "Fill in the details and click Save";
-            if (IsEditing) return "Modify the details and click Save";
+            if (IsCreating) return "Fill in the details and click Save (NEW MODE)";
+            if (IsEditing) return "Modify the details and click Save (EDIT MODE)";
+            if (IsMonsterSelected) return "Viewing selected monster (VIEW MODE)";
             return "Select a monster or click New";
         }
     }

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Input;
 
-namespace Dnd_Encounter_Generator.ViewModels;
+namespace Dnd_Encounter_Generator.Commands;
 
 public class RelayCommand : ICommand
 {
