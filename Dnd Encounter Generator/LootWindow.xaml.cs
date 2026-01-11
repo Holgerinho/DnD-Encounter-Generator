@@ -1,19 +1,8 @@
 ﻿using Dnd_Encounter_Generator.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-
 
 namespace Dnd_Encounter_Generator
 {
@@ -21,7 +10,9 @@ namespace Dnd_Encounter_Generator
     {
         private readonly LootWindowViewModel _vm = new();
 
-        private static readonly Regex _digitsOnly = new Regex("^[0-9]+$");
+        // Tillåt bara siffror (0-9). Tom sträng hanteras i VM.
+        private static readonly Regex _digitsOnly = new Regex(@"^\d+$", RegexOptions.Compiled);
+
         public LootWindow()
         {
             InitializeComponent();
@@ -29,31 +20,33 @@ namespace Dnd_Encounter_Generator
             DataContext = _vm;
 
             Loaded += async (_, __) => await _vm.LoadAsync();
+
+            // Viktigt: stoppa paste med icke-siffror (PreviewTextInput stoppar inte paste)
+            DataObject.AddPastingHandler(this, OnPaste);
         }
 
         private void Home_Button_Click(object sender, RoutedEventArgs e)
         {
             var mainWindow = new MainWindow();
             mainWindow.Show();
-
-            this.Close();
+            Close();
         }
 
         private void Monster_Button_Click(object sender, RoutedEventArgs e)
         {
             var monsterWindow = new MonsterWindow();
             monsterWindow.Show();
-
-            this.Close();
+            Close();
         }
 
         private void RadioButton_Checked(object sender, RoutedEventArgs e)
         {
-
+            // Du kan lämna tom om du inte behöver något här.
         }
 
         private void ValueTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
+            // e.Text är bara "det som skrivs just nu", oftast 1 tecken.
             e.Handled = !_digitsOnly.IsMatch(e.Text);
         }
 
@@ -63,5 +56,22 @@ namespace Dnd_Encounter_Generator
                 tb.SelectAll();
         }
 
+        private void OnPaste(object sender, DataObjectPastingEventArgs e)
+        {
+            if (!e.DataObject.GetDataPresent(DataFormats.UnicodeText))
+            {
+                e.CancelCommand();
+                return;
+            }
+
+            var text = e.DataObject.GetData(DataFormats.UnicodeText) as string ?? "";
+
+            // Tillåt tom paste? Normalt nej (för Value), men VM klarar tomt.
+            if (text.Length == 0)
+                return;
+
+            if (!_digitsOnly.IsMatch(text))
+                e.CancelCommand();
+        }
     }
 }

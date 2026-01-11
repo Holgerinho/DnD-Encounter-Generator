@@ -124,7 +124,7 @@
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="10,6"/>
         </Style>
-    
+
         <!-- Editable pill textbox -->
         <Style x:Key="ValuePillTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent"/>
@@ -227,7 +227,7 @@
                             <TextBlock DockPanel.Dock="Top"
                                Text="Select a monster to view details."
                                Foreground="#AAB3C5"
-                               Margin="4,0,0,8"/>       
+                               Margin="4,0,0,8"/>
 
                             <!-- Monster list (match LootWindow style: simple row, no card) -->
                             <ListBox ItemsSource="{Binding Monsters}"
@@ -322,7 +322,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.HP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="60"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -347,7 +349,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.AC, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="60"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -372,7 +376,9 @@
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
                                                        Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                                        FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"/>
+                                                       HorizontalAlignment="Center"
+                                                       IsEnabled="{Binding IsInEditMode}"
+                                                       Width="65"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>

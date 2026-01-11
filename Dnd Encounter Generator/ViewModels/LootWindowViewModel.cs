@@ -42,7 +42,61 @@ public class LootWindowViewModel : INotifyPropertyChanged
             _selectedLoot = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(SelectedLootValue));
             SyncRarityBoolsFromSelectedLoot();
+        }
+    }
+    public int SelectedLootValue
+    {
+        get => SelectedLoot?.Value ?? 0;
+        set
+        {
+            if (SelectedLoot == null) return;
+
+            // clamp
+            var clamped = Math.Clamp(value, 0, 10000);
+            if (SelectedLoot.Value == clamped) return;
+
+            SelectedLoot.Value = clamped;
+
+            // uppdatera både textbox (binder hit) och slider (binder till SelectedLoot.Value)
+            OnPropertyChanged(nameof(SelectedLootValue));
+            OnPropertyChanged(nameof(SelectedLoot));
+            OnPropertyChanged(nameof(SelectedLootValueText));
+        }
+    }
+
+    public string SelectedLootValueText
+    {
+        get => (SelectedLoot?.Value ?? 0).ToString();
+        set
+        {
+            if (SelectedLoot == null) return;
+
+            // tomt = behandla som 0 (eller låt den vara tom om du vill)
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                SelectedLootValue = 0;
+                OnPropertyChanged(nameof(SelectedLootValueText));
+                return;
+            }
+
+            // pars:a som long (eller decimal) så vi aldrig overflow:ar här
+            if (!long.TryParse(value, out var parsed))
+            {
+                // ogiltigt -> återställ text till senast giltiga
+                OnPropertyChanged(nameof(SelectedLootValueText));
+                return;
+            }
+
+            // clamp i long-domänen först
+            parsed = Math.Clamp(parsed, 0L, 10000L);
+
+            // sätt via din befintliga int-property
+            SelectedLootValue = (int)parsed;
+
+            // se till att textboxen visar clampat värde
+            OnPropertyChanged(nameof(SelectedLootValueText));
         }
     }
 

@@ -347,14 +347,14 @@
                                     Maximum="10000"
                                     TickFrequency="100"
                                     IsSnapToTickEnabled="False"
-                                    Value="{Binding SelectedLoot.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Value="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     IsEnabled="{Binding IsInEditMode}"
                                     Margin="0,0,12,0"/>
 
                                 <!-- Nummer-rutan (skrivbar i edit) -->
                                 <TextBox Grid.Column="1"
                                      Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedLoot.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsEnabled="{Binding IsInEditMode}"
                                      HorizontalContentAlignment="Center"
                                      VerticalContentAlignment="Center"
