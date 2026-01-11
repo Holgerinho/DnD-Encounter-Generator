@@ -136,7 +136,8 @@
                 <StackPanel Orientation="Vertical">
                     <TextBlock Text="MONSTER"
                                FontSize="24"
-                               FontWeight="SemiBold"/>
+                               FontWeight="SemiBold"
+                               Foreground="White"/>
                     <TextBlock Text="{Binding StatusText}"
                                Foreground="#AAB3C5"
                                Margin="0,4,0,0"/>
@@ -214,13 +215,24 @@
                                      BorderThickness="0"
                                      Foreground="#EAEAEA"
                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                     IsEnabled="{Binding IsInEditMode, Converter={StaticResource InverseBoolConverter}}">
+                                     IsHitTestVisible="{Binding IsInEditMode, Converter={StaticResource InverseBoolConverter}}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Margin="0,2">
                                             <TextBlock Text="{Binding Name}"
                                                        FontSize="16"
-                                                       VerticalAlignment="Center"/>
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#EAEAEA"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DataContext.IsInEditMode, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+                                                                <Setter Property="Foreground" Value="#666666"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
