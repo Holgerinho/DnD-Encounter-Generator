@@ -13,17 +13,29 @@ namespace Dnd_Encounter_Generator.ViewModels;
 public class MonsterWindowViewModel : INotifyPropertyChanged
 {
     // === Collections ===
-    // Ändrad: Nu en collection av MonsterViewModel istället för Monster
     public ObservableCollection<MonsterViewModel> Monsters { get; } = new();
 
     // === Selected Monster ===
-    // Ändrad: Nu MonsterViewModel istället för Monster
     private MonsterViewModel? _selectedMonster;
     public MonsterViewModel? SelectedMonster
     {
         get => _selectedMonster;
         set
         {
+            // Om vi försöker byta monster medan vi är i edit/create mode
+            if (IsInEditMode && value != _selectedMonster && _selectedMonster != null)
+            {
+                // Visa varning till användaren
+                System.Windows.MessageBox.Show(
+                    "You have unsaved changes. Please save your work or press Cancel before switching to another monster.",
+                    "Unsaved Changes",
+                    System.Windows.MessageBoxButton.OK,
+                    System.Windows.MessageBoxImage.Warning);
+
+                // Förhindra bytet - behåll den nuvarande selectionen
+                return;
+            }
+
             if (_selectedMonster == value) return;
             _selectedMonster = value;
             OnPropertyChanged();
@@ -31,6 +43,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(ModeText));
 
+            // Uppdatera command states
             ((RelayCommand)EditCommand).RaiseCanExecuteChanged();
             ((RelayCommand)DeleteCommand).RaiseCanExecuteChanged();
         }
@@ -146,7 +159,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             .ToListAsync();
 
         Monsters.Clear();
-        // Ändrad: Wrappar varje Monster i en MonsterViewModel
+        // Wrappar varje Monster i en MonsterViewModel
         foreach (var m in monsters)
             Monsters.Add(new MonsterViewModel(m));
 
@@ -156,7 +169,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     // === Command Implementations ===
     private void ExecuteNew()
     {
-        // Ändrad: Skapar en MonsterViewModel som wrappar en ny Monster
+        // Skapar en MonsterViewModel som wrappar en ny Monster
         var newMonster = new Monster
         {
             Name = "New Monster",
@@ -179,10 +192,12 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         if (SelectedMonster == null) return;
 
         // TODO: Lägg till bekräftelsedialog här
+        // var result = MessageBox.Show("Are you sure?", "Delete", MessageBoxButton.YesNo);
+        // if (result != MessageBoxResult.Yes) return;
 
         using var db = new AppDbContextFactory().CreateDbContext();
 
-        // Ändrad: Använder Id från MonsterViewModel
+        // Använder Id från MonsterViewModel
         var monsterToDelete = await db.Monsters.FindAsync(SelectedMonster.Id);
         if (monsterToDelete != null)
         {
@@ -201,7 +216,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
         if (IsCreating)
         {
-            // Ändrad: Använder ToEntity() för att få den underliggande Monster-entiteten
+            // Använder ToEntity() för att få den underliggande Monster-entiteten
             var entity = SelectedMonster.ToEntity();
 
             // Skapa ny monster med samma värden
@@ -247,7 +262,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         }
         else if (IsEditing)
         {
-            // Ändrad: Använder ToEntity() för att få den underliggande Monster-entiteten
+            // Använder ToEntity() för att få den underliggande Monster-entiteten
             var entity = SelectedMonster.ToEntity();
 
             // Uppdatera befintlig monster
