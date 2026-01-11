@@ -371,17 +371,17 @@
 
                     <!-- LOOT OPTIONS -->
                     <GroupBox Header="LOOT OPTIONS"
-                              Margin="0,0,0,14"
-                              Padding="14"
-                              BorderBrush="#2A3245"
-                              Foreground="#EAEAEA">
+                      Margin="0,0,0,14"
+                      Padding="14"
+                      BorderBrush="#2A3245"
+                      Foreground="#EAEAEA">
                         <GroupBox.Template>
                             <ControlTemplate TargetType="GroupBox">
                                 <Border Background="#151925"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="14"
-                                        Padding="{TemplateBinding Padding}">
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="{TemplateBinding Padding}">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -390,9 +390,9 @@
 
                                         <DockPanel Grid.Row="0" Margin="0,0,0,10">
                                             <TextBlock Text="{TemplateBinding Header}"
-                                                       FontWeight="SemiBold"
-                                                       FontSize="14"
-                                                       Foreground="#EAEAEA"/>
+                                   FontWeight="SemiBold"
+                                   FontSize="14"
+                                   Foreground="#EAEAEA"/>
                                         </DockPanel>
 
                                         <ContentPresenter Grid.Row="1"/>
@@ -402,22 +402,31 @@
                         </GroupBox.Template>
 
                         <StackPanel>
+                            <!-- Loot MODE (mutually exclusive) -->
                             <RadioButton Content="No loot"
-                                         GroupName="Loot"
-                                         Margin="0,0,0,8"
-                                         IsChecked="{Binding LootNone, Mode=TwoWay}"
-                                         Foreground="White"/>
+                             GroupName="Loot"
+                             Margin="0,0,0,8"
+                             IsChecked="{Binding LootNone, Mode=TwoWay}"
+                             Foreground="White"/>
+
+                            <RadioButton Content="Normal loot"
+                             GroupName="Loot"
+                             Margin="0,0,0,8"
+                             IsChecked="{Binding LootNormal, Mode=TwoWay}"
+                             Foreground="White"/>
 
                             <RadioButton Content="Gold only"
-                                         GroupName="Loot"
-                                         Margin="0,0,0,8"
-                                         IsChecked="{Binding LootGoldOnly, Mode=TwoWay}"
-                                         Foreground="White"/>
+                             GroupName="Loot"
+                             Margin="0,0,0,8"
+                             IsChecked="{Binding LootGoldOnly, Mode=TwoWay}"
+                             Foreground="White"/>
 
-                            <RadioButton Content="Magical items allowed"
-                                         GroupName="Loot"
-                                         IsChecked="{Binding LootMagicAllowed, Mode=TwoWay}"
-                                         Foreground="White"/>
+                            <!-- Modifier (only meaningful for Normal loot) -->
+                            <CheckBox Content="Magical items allowed"
+                              IsChecked="{Binding MagicItemsAllowed, Mode=TwoWay}"
+                              IsEnabled="{Binding LootNormal}"
+                              Margin="0,2,0,0"
+                              Foreground="White"/>
                         </StackPanel>
                     </GroupBox>
 

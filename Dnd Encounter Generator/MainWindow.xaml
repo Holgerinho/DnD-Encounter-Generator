@@ -10,7 +10,8 @@
         ResizeMode="NoResize"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+        Background="#0F1115"
+        Foreground="#EAEAEA">
 
     <Grid Margin="32">
         <!-- Proper grid layout -->
@@ -22,7 +23,7 @@
             <RowDefinition Height="Auto"/>
             <!-- Exit -->
         </Grid.RowDefinitions>
-        
+
         <!-- HUGE placeholder title at top -->
         <TextBlock Grid.Row="0"
                    Text="D&amp;D ENCOUNTER GENERATOR"
