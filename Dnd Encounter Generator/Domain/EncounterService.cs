@@ -41,5 +41,35 @@ namespace Dnd_Encounter_Generator.Services
                 Gold = 0
             };
         }
+
+        public Encounter CreateTestEncounterWithRandomLoot(
+            int partySize,
+            int partyLevel,
+            string difficulty,
+            string lootMode,
+            bool magicItemsAllowed,
+            int lootCount = 3)
+        {
+            using var db = _factory.CreateDbContext();
+
+            var loot = db.LootItems
+                .AsNoTracking()
+                .OrderBy(_ => Guid.NewGuid())
+                .Take(lootCount)
+                .ToList();
+
+            return new Encounter
+            {
+                PartySize = partySize,
+                PartyLevel = partyLevel,
+                Difficulty = difficulty,
+                LootMode = lootMode,
+                MagicItemsAllowed = magicItemsAllowed,
+                Loot = loot,
+                Gold = 0,
+                TotalXpReward = 0 // loot-only test
+            };
+        }
+
     }
 }

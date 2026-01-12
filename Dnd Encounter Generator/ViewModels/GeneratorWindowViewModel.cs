@@ -227,14 +227,8 @@ namespace Dnd_Encounter_Generator.ViewModels
                     "Normal loot";
 
                 // EF sync call inside Task.Run for MVP to keep UI responsive.
-                var encounter = await Task.Run(() =>
-                    _encounterService.CreateTestEncounterWithRandomMonsters(
-                        partySize: PartySize,
-                        partyLevel: PartyLevel,
-                        difficulty: difficulty,
-                        lootMode: lootMode,
-                        magicItemsAllowed: MagicItemsAllowed,
-                        monsterCount: 3));
+                var encounter = await BuildEncounterAsync(GenerateParts.Both);
+
 
                 ResultText =
                     $"Party Size: {encounter.PartySize}\n" +
@@ -242,9 +236,16 @@ namespace Dnd_Encounter_Generator.ViewModels
                     $"Difficulty: {encounter.Difficulty}\n" +
                     $"Loot mode: {encounter.LootMode}\n" +
                     $"Magic allowed: {encounter.MagicItemsAllowed}\n\n" +
-                    $"--- Random monsters from DB ---\n" +
-                    string.Join("\n", encounter.Monsters.Select(m => $"- {m.Name} (XP {m.XP})")) +
-                    $"\n\nTotal XP Reward: {encounter.TotalXpReward}";
+                    $"--- Monsters ---\n" +
+                    (encounter.Monsters.Any()
+                        ? string.Join("\n", encounter.Monsters.Select(m => $"- {m.Name} (XP {m.XP})"))
+                        : "(none)") +
+                    $"\n\nTotal XP Reward: {encounter.TotalXpReward}\n\n" +
+                    $"--- Loot ---\n" +
+                    (encounter.Loot.Any()
+                        ? string.Join("\n", encounter.Loot.Select(l => $"- {l.Name} ({l.Rarity})"))
+                        : "(none)");
+
 
                 StatusText = "Done";
             }
@@ -263,6 +264,69 @@ namespace Dnd_Encounter_Generator.ViewModels
         // INotifyPropertyChanged
         // -------------------------
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        private async Task<Domain.Encounter> BuildEncounterAsync(GenerateParts parts)
+        {
+            var difficulty =
+                IsDeadly ? "Deadly" :
+                IsHard ? "Hard" :
+                IsMedium ? "Medium" :
+                "Easy";
+
+            var lootMode =
+                LootNone ? "No loot" :
+                LootGoldOnly ? "Gold only" :
+                "Normal loot";
+
+            // Start with an "empty" encounter holding the chosen parameters
+            var combined = new Domain.Encounter
+            {
+                PartySize = PartySize,
+                PartyLevel = PartyLevel,
+                Difficulty = difficulty,
+                LootMode = lootMode,
+                MagicItemsAllowed = MagicItemsAllowed,
+                Gold = 0
+            };
+
+            // Fetch monsters if requested
+            if (parts.HasFlag(GenerateParts.Monsters))
+            {
+                var monstersEncounter = await Task.Run(() =>
+                    _encounterService.CreateTestEncounterWithRandomMonsters(
+                        partySize: PartySize,
+                        partyLevel: PartyLevel,
+                        difficulty: difficulty,
+                        lootMode: lootMode,
+                        magicItemsAllowed: MagicItemsAllowed,
+                        monsterCount: 3));
+
+                combined.Monsters = monstersEncounter.Monsters;
+                combined.TotalXpReward = monstersEncounter.TotalXpReward;
+            }
+
+            // Fetch loot if requested
+            if (parts.HasFlag(GenerateParts.Loot))
+            {
+                // If user selected "No loot" we skip even if Loot flag is set
+                if (!LootNone)
+                {
+                    var lootEncounter = await Task.Run(() =>
+                        _encounterService.CreateTestEncounterWithRandomLoot(
+                            partySize: PartySize,
+                            partyLevel: PartyLevel,
+                            difficulty: difficulty,
+                            lootMode: lootMode,
+                            magicItemsAllowed: MagicItemsAllowed,
+                            lootCount: 3));
+
+                    combined.Loot = lootEncounter.Loot;
+                    combined.Gold = lootEncounter.Gold; // currently 0, but ready for later
+                }
+            }
+
+            return combined;
+        }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
