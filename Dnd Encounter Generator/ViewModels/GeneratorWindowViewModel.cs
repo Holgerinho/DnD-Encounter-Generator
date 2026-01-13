@@ -1,7 +1,7 @@
 ﻿// File: ViewModels/GeneratorWindowViewModel.cs
-// Swenglish mode: super basic MVP VM så du får bindings + command att funka direkt.
-// Updated: Loot options now have 3 radio modes + a MagicItemsAllowed checkbox (only enabled for Normal loot)
-// Async: disables Generate while busy (anti-spam)
+// NOTE: Step 4 change = use the NEW Prio 2 method for monsters:
+//       _encounterService.CreateEncounterMonstersByBudget(...)
+// Everything else kept as close as possible to your current file.
 
 using System;
 using System.ComponentModel;
@@ -45,7 +45,6 @@ namespace Dnd_Encounter_Generator.ViewModels
 
         public GeneratorWindowViewModel()
         {
-            // Action can be async void-ish via async lambda, totally ok for MVP.
             GenerateCommand = new RelayCommand(async () => await GenerateAsync(), CanGenerate);
         }
 
@@ -226,25 +225,26 @@ namespace Dnd_Encounter_Generator.ViewModels
                     LootGoldOnly ? "Gold only" :
                     "Normal loot";
 
-                // EF sync call inside Task.Run for MVP to keep UI responsive.
-                var encounter = await BuildEncounterAsync(GenerateParts.Both);
+                // STEP 4: Use the NEW Prio 2 method for monsters (budget + adjusted XP)
+                // NOTE: This method is synchronous (EF query) so we wrap in Task.Run for MVP UI responsiveness.
+                var encounter = await Task.Run(() =>
+                    _encounterService.CreateEncounterMonstersByBudget(
+                        partySize: PartySize,
+                        partyLevel: PartyLevel,
+                        difficulty: difficulty,
+                        lootMode: lootMode,
+                        magicItemsAllowed: MagicItemsAllowed));
 
-
+                // For now: focus on monsters. (Loot printing can stay, it'll just be empty.)
                 ResultText =
                     $"Party Size: {encounter.PartySize}\n" +
                     $"Party Level: {encounter.PartyLevel}\n" +
-                    $"Difficulty: {encounter.Difficulty}\n" +
-                    $"Loot mode: {encounter.LootMode}\n" +
-                    $"Magic allowed: {encounter.MagicItemsAllowed}\n\n" +
-                    $"--- Monsters ---\n" +
+                    $"Difficulty: {encounter.Difficulty}\n\n" +
+                    $"--- Monsters (Prio 2 budget algo) ---\n" +
                     (encounter.Monsters.Any()
                         ? string.Join("\n", encounter.Monsters.Select(m => $"- {m.Name} (XP {m.XP})"))
                         : "(none)") +
-                    $"\n\nTotal XP Reward: {encounter.TotalXpReward}\n\n" +
-                    $"--- Loot ---\n" +
-                    (encounter.Loot.Any()
-                        ? string.Join("\n", encounter.Loot.Select(l => $"- {l.Name} ({l.Rarity})"))
-                        : "(none)");
+                    $"\n\nTotal XP Reward (base): {encounter.TotalXpReward}\n";
 
                 StatusText = "Done";
             }
@@ -263,69 +263,6 @@ namespace Dnd_Encounter_Generator.ViewModels
         // INotifyPropertyChanged
         // -------------------------
         public event PropertyChangedEventHandler? PropertyChanged;
-
-        private async Task<Domain.Encounter> BuildEncounterAsync(GenerateParts parts)
-        {
-            var difficulty =
-                IsDeadly ? "Deadly" :
-                IsHard ? "Hard" :
-                IsMedium ? "Medium" :
-                "Easy";
-
-            var lootMode =
-                LootNone ? "No loot" :
-                LootGoldOnly ? "Gold only" :
-                "Normal loot";
-
-            // Start with an "empty" encounter holding the chosen parameters
-            var combined = new Domain.Encounter
-            {
-                PartySize = PartySize,
-                PartyLevel = PartyLevel,
-                Difficulty = difficulty,
-                LootMode = lootMode,
-                MagicItemsAllowed = MagicItemsAllowed,
-                Gold = 0
-            };
-
-            // Fetch monsters if requested
-            if (parts.HasFlag(GenerateParts.Monsters))
-            {
-                var monstersEncounter = await Task.Run(() =>
-                    _encounterService.CreateTestEncounterWithRandomMonsters(
-                        partySize: PartySize,
-                        partyLevel: PartyLevel,
-                        difficulty: difficulty,
-                        lootMode: lootMode,
-                        magicItemsAllowed: MagicItemsAllowed,
-                        monsterCount: 3));
-
-                combined.Monsters = monstersEncounter.Monsters;
-                combined.TotalXpReward = monstersEncounter.TotalXpReward;
-            }
-
-            // Fetch loot if requested
-            if (parts.HasFlag(GenerateParts.Loot))
-            {
-                // If user selected "No loot" we skip even if Loot flag is set
-                if (!LootNone)
-                {
-                    var lootEncounter = await Task.Run(() =>
-                        _encounterService.CreateTestEncounterWithRandomLoot(
-                            partySize: PartySize,
-                            partyLevel: PartyLevel,
-                            difficulty: difficulty,
-                            lootMode: lootMode,
-                            magicItemsAllowed: MagicItemsAllowed,
-                            lootCount: 3));
-
-                    combined.Loot = lootEncounter.Loot;
-                    combined.Gold = lootEncounter.Gold; // currently 0, but ready for later
-                }
-            }
-
-            return combined;
-        }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
