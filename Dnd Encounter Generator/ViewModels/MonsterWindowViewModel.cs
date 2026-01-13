@@ -13,15 +13,29 @@ namespace Dnd_Encounter_Generator.ViewModels;
 public class MonsterWindowViewModel : INotifyPropertyChanged
 {
     // === Collections ===
-    public ObservableCollection<Monster> Monsters { get; } = new();
+    public ObservableCollection<MonsterViewModel> Monsters { get; } = new();
 
     // === Selected Monster ===
-    private Monster? _selectedMonster;
-    public Monster? SelectedMonster
+    private MonsterViewModel? _selectedMonster;
+    public MonsterViewModel? SelectedMonster
     {
         get => _selectedMonster;
         set
         {
+            // Om vi försöker byta monster medan vi är i edit/create mode
+            if (IsInEditMode && value != _selectedMonster && _selectedMonster != null)
+            {
+                // Visa varning till användaren
+                System.Windows.MessageBox.Show(
+                    "You have unsaved changes. Please save your work or press Cancel before switching to another monster.",
+                    "Unsaved Changes",
+                    System.Windows.MessageBoxButton.OK,
+                    System.Windows.MessageBoxImage.Warning);
+
+                // Förhindra bytet - behåll den nuvarande selectionen
+                return;
+            }
+
             if (_selectedMonster == value) return;
             _selectedMonster = value;
             OnPropertyChanged();
@@ -145,8 +159,9 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             .ToListAsync();
 
         Monsters.Clear();
+        // Wrappar varje Monster i en MonsterViewModel
         foreach (var m in monsters)
-            Monsters.Add(m);
+            Monsters.Add(new MonsterViewModel(m));
 
         SelectedMonster = null;
     }
@@ -154,13 +169,15 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     // === Command Implementations ===
     private void ExecuteNew()
     {
-        SelectedMonster = new Monster
+        // Skapar en MonsterViewModel som wrappar en ny Monster
+        var newMonster = new Monster
         {
             Name = "New Monster",
             HP = 10,
             AC = 10,
             XP = 0
         };
+        SelectedMonster = new MonsterViewModel(newMonster);
         IsCreating = true;
     }
 
@@ -180,6 +197,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
         using var db = new AppDbContextFactory().CreateDbContext();
 
+        // Använder Id från MonsterViewModel
         var monsterToDelete = await db.Monsters.FindAsync(SelectedMonster.Id);
         if (monsterToDelete != null)
         {
@@ -198,17 +216,21 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
         if (IsCreating)
         {
-            // Skapa ny monster
+            // Använder ToEntity() för att få den underliggande Monster-entiteten
+            var entity = SelectedMonster.ToEntity();
+
+            // Skapa ny monster med samma värden
             var newMonster = new Monster
             {
-                Name = SelectedMonster.Name,
-                HP = SelectedMonster.HP,
-                AC = SelectedMonster.AC,
-                XP = SelectedMonster.XP
+                Name = entity.Name,
+                HP = entity.HP,
+                AC = entity.AC,
+                XP = entity.XP,
+                Description = entity.Description
             };
 
             // Lägg till environment tags
-            foreach (var env in SelectedMonster.Environments)
+            foreach (var env in entity.Environments)
             {
                 var tagId = _allEnvironmentTags.FirstOrDefault(t => t.Name == env.EnvironmentTag?.Name)?.Id;
                 if (tagId.HasValue)
@@ -222,7 +244,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             }
 
             // Lägg till monster type tags
-            foreach (var type in SelectedMonster.Types)
+            foreach (var type in entity.Types)
             {
                 var tagId = _allMonsterTypeTags.FirstOrDefault(t => t.Name == type.MonsterTypeTag?.Name)?.Id;
                 if (tagId.HasValue)
@@ -240,23 +262,27 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         }
         else if (IsEditing)
         {
+            // Använder ToEntity() för att få den underliggande Monster-entiteten
+            var entity = SelectedMonster.ToEntity();
+
             // Uppdatera befintlig monster
             var existingMonster = await db.Monsters
                 .Include(m => m.Environments)
                 .Include(m => m.Types)
-                .FirstOrDefaultAsync(m => m.Id == SelectedMonster.Id);
+                .FirstOrDefaultAsync(m => m.Id == entity.Id);
 
             if (existingMonster != null)
             {
                 // Uppdatera grundläggande properties
-                existingMonster.Name = SelectedMonster.Name;
-                existingMonster.HP = SelectedMonster.HP;
-                existingMonster.AC = SelectedMonster.AC;
-                existingMonster.XP = SelectedMonster.XP;
+                existingMonster.Name = entity.Name;
+                existingMonster.HP = entity.HP;
+                existingMonster.AC = entity.AC;
+                existingMonster.XP = entity.XP;
+                existingMonster.Description = entity.Description;
 
                 // Uppdatera Environment tags
                 existingMonster.Environments.Clear();
-                foreach (var env in SelectedMonster.Environments)
+                foreach (var env in entity.Environments)
                 {
                     var tagId = _allEnvironmentTags.FirstOrDefault(t => t.Name == env.EnvironmentTag?.Name)?.Id;
                     if (tagId.HasValue)
@@ -271,7 +297,7 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
                 // Uppdatera Monster Type tags
                 existingMonster.Types.Clear();
-                foreach (var type in SelectedMonster.Types)
+                foreach (var type in entity.Types)
                 {
                     var tagId = _allMonsterTypeTags.FirstOrDefault(t => t.Name == type.MonsterTypeTag?.Name)?.Id;
                     if (tagId.HasValue)

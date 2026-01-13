@@ -213,12 +213,15 @@
 
                             <!-- Use ListBox for simple selection.
                                  Later: add sorting via CollectionView in VM or CollectionViewSource -->
-                            <ListBox ItemsSource="{Binding LootItems}"
+                            <ListBox x:Name="LootListBox"
+                                     ItemsSource="{Binding LootItems}"
                                      SelectedItem="{Binding SelectedLootItem, Mode=TwoWay}"
+                                     PreviewMouseDown="LootListBox_PreviewMouseDown"
+                                     PreviewKeyDown="LootListBox_PreviewKeyDown"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Foreground="#EAEAEA"
-                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">   
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <!-- En enkel rad, ingen "card" -->
@@ -270,7 +273,6 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-
                     <!-- Mode indicator -->
                     <Border Grid.Row="0"
                             Background="#101521"
@@ -292,7 +294,7 @@
 
                             <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedLoot.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding SelectedLootName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsEnabled="{Binding IsInEditMode}"
                                      Margin="0,0,0,12"/>
 
@@ -347,14 +349,14 @@
                                     Maximum="10000"
                                     TickFrequency="100"
                                     IsSnapToTickEnabled="False"
-                                    Value="{Binding SelectedLoot.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Value="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     IsEnabled="{Binding IsInEditMode}"
                                     Margin="0,0,12,0"/>
 
                                 <!-- Nummer-rutan (skrivbar i edit) -->
                                 <TextBox Grid.Column="1"
                                      Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedLoot.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsEnabled="{Binding IsInEditMode}"
                                      HorizontalContentAlignment="Center"
                                      VerticalContentAlignment="Center"
@@ -365,7 +367,7 @@
 
                             <TextBlock Text="Description (optional)" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedLoot.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Text="{Binding SelectedLootDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"
                                      Height="120"
@@ -382,7 +384,7 @@
                                     Margin="0,0,0,12"
                                     IsEnabled="{Binding IsInEditMode}">
                                 <CheckBox Content="Attunement required"
-                                          IsChecked="{Binding SelectedLoot.AttunementRequired, Mode=TwoWay}"/>
+                                          IsChecked="{Binding SelectedLootAttunementRequired, Mode=TwoWay}"/>
                             </Border>
 
                         </StackPanel>
@@ -399,15 +401,49 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="Cancel"
-                                        Style="{StaticResource RoundedButton}"
                                         Margin="0,0,10,0"
                                         Command="{Binding CancelCommand}"
-                                        IsEnabled="{Binding IsInEditMode}"/>
+                                        IsEnabled="{Binding IsInEditMode}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource RoundedButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard RepeatBehavior="3x" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                 From="1.0" To="0.35"
+                                                 Duration="0:0:0.15"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
 
                                 <Button Content="Save"
-                                        Style="{StaticResource PrimaryButton}"
                                         Command="{Binding SaveCommand}"
-                                        IsEnabled="{Binding IsInEditMode}"/>
+                                        IsEnabled="{Binding IsInEditMode}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                                    <DataTrigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard RepeatBehavior="3x" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                 From="1.0" To="0.35"
+                                                 Duration="0:0:0.15"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </DataTrigger.EnterActions>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
                             </StackPanel>
 
                             <TextBlock Text="Save/Cancel enabled only in Edit or New mode."

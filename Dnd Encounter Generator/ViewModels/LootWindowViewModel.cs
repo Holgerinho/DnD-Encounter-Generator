@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Windows;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
 using Dnd_Encounter_Generator.Commands;
+using System.Threading.Tasks;
 
 namespace Dnd_Encounter_Generator.ViewModels;
 
@@ -15,22 +17,58 @@ public class LootWindowViewModel : INotifyPropertyChanged
     public ObservableCollection<LootDisplayItem> LootItems { get; } = new();
 
     private LootDisplayItem? _selectedLootItem;
+    private LootDisplayItem? _previousLootItem;
+    private bool _isRevertingSelection;
     public LootDisplayItem? SelectedLootItem
     {
         get => _selectedLootItem;
         set
         {
             if (_selectedLootItem == value) return;
+
+            // Om vi själva håller på att reverta selection, tillåt uppdatering utan block
+            if (_isRevertingSelection)
+            {
+                _selectedLootItem = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsLootSelected));
+                BuildSelectedLootCopyFromSelection();
+                return;
+            }
+
+            // Spara "förra" selection ifall vi behöver reverta
+            _previousLootItem = _selectedLootItem;
+
+            // Blockera om osparade ändringar finns
+            if (IsInEditMode && HasUnsavedChanges)
+            {
+                RequireSaveOrCancelAttention();
+
+                // Revert selection på nästa UI-tick (stabilt i WPF)
+                _isRevertingSelection = true;
+                Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _selectedLootItem = _previousLootItem;
+                    OnPropertyChanged(nameof(SelectedLootItem));
+                    _isRevertingSelection = false;
+                }));
+
+                return;
+            }
+
+            // Tillåt normalt byte
             _selectedLootItem = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsLootSelected));
 
-            // När man väljer ett item: bygg en edit-kopia
             BuildSelectedLootCopyFromSelection();
         }
     }
 
+
     public bool IsLootSelected => SelectedLootItem != null;
+
+    private LootItem? _originalSnapshot;
 
     // Detaljpanelen binder mot denna
     private LootItem? _selectedLoot;
@@ -42,7 +80,111 @@ public class LootWindowViewModel : INotifyPropertyChanged
             _selectedLoot = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(SelectedLootValue));
+            OnPropertyChanged(nameof(SelectedLootName));
+            OnPropertyChanged(nameof(SelectedLootDescription));
+            OnPropertyChanged(nameof(SelectedLootAttunementRequired));
+            OnPropertyChanged(nameof(SelectedLootValueText));
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            RaiseCommandStates();
             SyncRarityBoolsFromSelectedLoot();
+        }
+    }
+    public int SelectedLootValue
+    {
+        get => SelectedLoot?.Value ?? 0;
+        set
+        {
+            if (SelectedLoot == null) return;
+
+            // clamp
+            var clamped = Math.Clamp(value, 0, 10000);
+            if (SelectedLoot.Value == clamped) return;
+
+            SelectedLoot.Value = clamped;
+
+            // uppdatera både textbox (binder hit) och slider (binder till SelectedLoot.Value)
+            OnPropertyChanged(nameof(SelectedLootValue));
+            OnPropertyChanged(nameof(SelectedLoot));
+            OnPropertyChanged(nameof(SelectedLootValueText));
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            RaiseCommandStates();
+        }
+    }
+
+    public string SelectedLootName
+    {
+        get => SelectedLoot?.Name ?? "";
+        set
+        {
+            if (SelectedLoot == null) return;
+            if (SelectedLoot.Name == value) return;
+            SelectedLoot.Name = value;
+            OnPropertyChanged(nameof(SelectedLootName));
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            RaiseCommandStates();
+        }
+    }
+
+    public string SelectedLootDescription
+    {
+        get => SelectedLoot?.Description ?? "";
+        set
+        {
+            if (SelectedLoot == null) return;
+            if (SelectedLoot.Description == value) return;
+            SelectedLoot.Description = value;
+            OnPropertyChanged(nameof(SelectedLootDescription));
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            RaiseCommandStates();
+        }
+    }
+
+    public bool SelectedLootAttunementRequired
+    {
+        get => SelectedLoot?.AttunementRequired ?? false;
+        set
+        {
+            if (SelectedLoot == null) return;
+            if (SelectedLoot.AttunementRequired == value) return;
+            SelectedLoot.AttunementRequired = value;
+            OnPropertyChanged(nameof(SelectedLootAttunementRequired));
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            RaiseCommandStates();
+        }
+    }
+
+    public string SelectedLootValueText
+    {
+        get => (SelectedLoot?.Value ?? 0).ToString();
+        set
+        {
+            if (SelectedLoot == null) return;
+
+            // tomt = behandla som 0 (eller låt den vara tom om du vill)
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                SelectedLootValue = 0;
+                OnPropertyChanged(nameof(SelectedLootValueText));
+                return;
+            }
+
+            // pars:a som long (eller decimal) så vi aldrig overflow:ar här
+            if (!long.TryParse(value, out var parsed))
+            {
+                // ogiltigt -> återställ text till senast giltiga
+                OnPropertyChanged(nameof(SelectedLootValueText));
+                return;
+            }
+
+            // clamp i long-domänen först
+            parsed = Math.Clamp(parsed, 0L, 10000L);
+
+            // sätt via din befintliga int-property
+            SelectedLootValue = (int)parsed;
+
+            // se till att textboxen visar clampat värde
+            OnPropertyChanged(nameof(SelectedLootValueText));
         }
     }
 
@@ -66,6 +208,29 @@ public class LootWindowViewModel : INotifyPropertyChanged
     }
 
     public bool IsInEditMode => IsEditing || IsCreating;
+
+    public bool HasUnsavedChanges
+    {
+        get
+        {
+            if (SelectedLoot == null || _originalSnapshot == null) return false;
+            return !LootEquals(SelectedLoot, _originalSnapshot);
+        }
+    }
+
+    private bool _needsAttention;
+
+    public bool NeedsAttention
+    {
+        get => _needsAttention;
+        private set
+        {
+            if (_needsAttention == value) return;
+            _needsAttention = value;
+            OnPropertyChanged();
+        }
+    }
+
 
     // Commands som din XAML binder till
     public ICommand NewCommand { get; }
@@ -114,8 +279,6 @@ public class LootWindowViewModel : INotifyPropertyChanged
         if (SelectedLootItem == null)
         {
             SelectedLoot = null;
-            IsEditing = false;
-            IsCreating = false;
             RaiseCommandStates();
             return;
         }
@@ -133,21 +296,23 @@ public class LootWindowViewModel : INotifyPropertyChanged
             AttunementRequired = src.AttunementRequired
         };
 
-        IsEditing = false;
-        IsCreating = false;
+        CaptureSnapshot();
         RaiseCommandStates();
     }
 
     private void StartEdit()
     {
+        if (BlockActionIfUnsaved()) return;
         if (SelectedLoot == null) return;
         IsEditing = true;
         IsCreating = false;
+        CaptureSnapshot();
         RaiseCommandStates();
     }
 
     private void StartNew()
     {
+        if (BlockActionIfUnsaved()) return;
         SelectedLootItem = null;
 
         SelectedLoot = new LootItem
@@ -161,6 +326,7 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
         IsCreating = true;
         IsEditing = false;
+        CaptureSnapshot();
         RaiseCommandStates();
     }
 
@@ -214,6 +380,7 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
     private async Task DeleteAsync()
     {
+        if (BlockActionIfUnsaved()) return;
         if (SelectedLootItem == null) return;
 
         using var db = new AppDbContextFactory().CreateDbContext();
@@ -240,6 +407,8 @@ public class LootWindowViewModel : INotifyPropertyChanged
     {
         if (!isChecked || SelectedLoot == null) return;
         SelectedLoot.Rarity = value;
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+        RaiseCommandStates();
         OnPropertyChanged(nameof(SelectedLoot));
         SyncRarityBoolsFromSelectedLoot();
     }
@@ -256,6 +425,7 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
     private void RaiseCommandStates()
     {
+        (NewCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (EditCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (SaveCommand as RelayCommand)?.RaiseCanExecuteChanged();
@@ -264,6 +434,63 @@ public class LootWindowViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(IsInEditMode));
     }
+
+    private static bool LootEquals(LootItem a, LootItem b)
+    {
+        return a.Name == b.Name
+            && a.Description == b.Description
+            && a.Value == b.Value
+            && a.Rarity == b.Rarity
+            && a.AttunementRequired == b.AttunementRequired;
+    }
+
+    private void CaptureSnapshot()
+    {
+        if (SelectedLoot == null)
+        {
+            _originalSnapshot = null;
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+            return;
+        }
+
+        _originalSnapshot = new LootItem
+        {
+            Id = SelectedLoot.Id,
+            Name = SelectedLoot.Name,
+            Description = SelectedLoot.Description,
+            Value = SelectedLoot.Value,
+            Rarity = SelectedLoot.Rarity,
+            AttunementRequired = SelectedLoot.AttunementRequired
+        };
+
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+    }
+
+    public void RequireSaveOrCancelAttention()
+    {
+        // blink bara om det faktiskt finns osparat och vi är i edit/new
+        if (!IsInEditMode || !HasUnsavedChanges) return;
+
+        NeedsAttention = true;
+
+        // Stäng av efter en stund så man kan trigga igen
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1200);
+            Application.Current.Dispatcher.Invoke(() => NeedsAttention = false);
+        });
+    }
+
+    private bool BlockActionIfUnsaved()
+    {
+        if (IsInEditMode && HasUnsavedChanges)
+        {
+            RequireSaveOrCancelAttention();
+            return true;
+        }
+        return false;
+    }
+
 
     // Wrapper för listan
     public class LootDisplayItem
