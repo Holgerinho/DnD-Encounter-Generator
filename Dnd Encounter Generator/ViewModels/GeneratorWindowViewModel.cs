@@ -1,11 +1,8 @@
 ﻿// File: ViewModels/GeneratorWindowViewModel.cs
-// NOTE: Step 4 change = use the NEW Prio 2 method for monsters:
-//       _encounterService.CreateEncounterMonstersByBudget(...)
-// Everything else kept as close as possible to your current file.
+// Step 5: Show Encounter.DebugLog instead of the old manual ResultText formatting.
 
 using System;
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -225,8 +222,6 @@ namespace Dnd_Encounter_Generator.ViewModels
                     LootGoldOnly ? "Gold only" :
                     "Normal loot";
 
-                // STEP 4: Use the NEW Prio 2 method for monsters (budget + adjusted XP)
-                // NOTE: This method is synchronous (EF query) so we wrap in Task.Run for MVP UI responsiveness.
                 var encounter = await Task.Run(() =>
                     _encounterService.CreateEncounterMonstersByBudget(
                         partySize: PartySize,
@@ -235,16 +230,11 @@ namespace Dnd_Encounter_Generator.ViewModels
                         lootMode: lootMode,
                         magicItemsAllowed: MagicItemsAllowed));
 
-                // For now: focus on monsters. (Loot printing can stay, it'll just be empty.)
-                ResultText =
-                    $"Party Size: {encounter.PartySize}\n" +
-                    $"Party Level: {encounter.PartyLevel}\n" +
-                    $"Difficulty: {encounter.Difficulty}\n\n" +
-                    $"--- Monsters (Prio 2 budget algo) ---\n" +
-                    (encounter.Monsters.Any()
-                        ? string.Join("\n", encounter.Monsters.Select(m => $"- {m.Name} (XP {m.XP})"))
-                        : "(none)") +
-                    $"\n\nTotal XP Reward (base): {encounter.TotalXpReward}\n";
+                // STEP 5: Show debug output (EncounterService built this for us)
+                // If DebugLog is empty for some reason, fall back to a simple message.
+                ResultText = !string.IsNullOrWhiteSpace(encounter.DebugLog)
+                    ? encounter.DebugLog
+                    : "(No debug log available)";
 
                 StatusText = "Done";
             }

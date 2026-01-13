@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
@@ -65,13 +66,53 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
+        // DEBUG helpers
+        // =========================================================
+        private string BuildDebugHeader(int partySize, int partyLevel, string difficulty, XpBudget budget)
+        {
+            return
+                "=== XP BUDGET ===\n" +
+                $"Party: {partySize} players @ level {partyLevel}\n" +
+                $"Difficulty: {difficulty}\n" +
+                $"Base XP target: {budget.TargetXp}\n" +
+                $"Accepted window: {budget.MinAdjustedXp} - {budget.MaxAdjustedXp} (±15%)\n\n";
+        }
+
+        private string BuildDebugFooter(List<Monster> chosen, int baseXp, int adjustedXp, string stopReason)
+        {
+            var mult = GetMonsterCountMultiplier(chosen.Count);
+
+            var sb = new StringBuilder();
+            sb.AppendLine("=== RESULT ===");
+            sb.AppendLine($"Monsters picked: {chosen.Count}");
+            sb.AppendLine($"Multiplier applied: x{mult:0.0}");
+            sb.AppendLine($"Base XP total (reward): {baseXp}");
+            sb.AppendLine($"Adjusted XP total (difficulty): {adjustedXp}");
+            sb.AppendLine($"STOP: {stopReason}");
+            sb.AppendLine();
+
+            sb.AppendLine("=== MONSTERS ===");
+            if (chosen.Count == 0)
+            {
+                sb.AppendLine("(none)");
+            }
+            else
+            {
+                foreach (var m in chosen)
+                    sb.AppendLine($"- {m.Name} (XP {m.XP})");
+            }
+
+            return sb.ToString();
+        }
+
+        // =========================================================
         // STEP 3 (continued): Monster selection method (DB + loop)
         // =========================================================
 
         /// <summary>
         /// Prio 2 monsters: pick monsters until Adjusted XP lands inside target ±15% window.
         /// - TotalXpReward = base XP sum (reward)
-        /// - adjusted XP is used only for balancing (you can print it in the UI later)
+        /// - Encounter.DebugLog = human-readable explanation of what happened
         /// </summary>
         public Encounter CreateEncounterMonstersByBudget(
             int partySize,
@@ -92,10 +133,10 @@ namespace Dnd_Encounter_Generator.Services
             if (pool.Count == 0)
                 throw new InvalidOperationException("No monsters found in database.");
 
-            var selected = PickMonstersToMatchBudget(pool, budget, out var baseXp, out var adjustedXp);
+            var selected = PickMonstersToMatchBudget(pool, budget, out var baseXp, out var adjustedXp, out var stopReason);
 
-            // Build encounter (store base XP reward; adjusted XP can be shown in ResultText for debug)
-            return new Encounter
+            // Build encounter
+            var encounter = new Encounter
             {
                 PartySize = partySize,
                 PartyLevel = partyLevel,
@@ -106,6 +147,13 @@ namespace Dnd_Encounter_Generator.Services
                 TotalXpReward = baseXp,
                 Gold = 0
             };
+
+            // DEBUG LOG (you added DebugLog in Encounter.cs in step 1)
+            encounter.DebugLog =
+                BuildDebugHeader(partySize, partyLevel, difficulty, budget) +
+                BuildDebugFooter(selected, baseXp, adjustedXp, stopReason);
+
+            return encounter;
         }
 
         /// <summary>
@@ -118,7 +166,8 @@ namespace Dnd_Encounter_Generator.Services
             List<Monster> pool,
             XpBudget budget,
             out int baseXp,
-            out int adjustedXp)
+            out int adjustedXp,
+            out string stopReason)
         {
             var rng = new Random();
 
@@ -129,6 +178,7 @@ namespace Dnd_Encounter_Generator.Services
 
             baseXp = 0;
             adjustedXp = 0;
+            stopReason = "Not started";
 
             const int maxAttempts = 500;
             var attempts = 0;
@@ -163,7 +213,10 @@ namespace Dnd_Encounter_Generator.Services
 
                 // Success: inside window
                 if (adjustedXp >= budget.MinAdjustedXp && adjustedXp <= budget.MaxAdjustedXp)
+                {
+                    stopReason = $"Adjusted XP within window after {attempts} attempts ✔";
                     return chosen;
+                }
 
                 // Otherwise we’re still below min → keep building
             }
@@ -171,7 +224,19 @@ namespace Dnd_Encounter_Generator.Services
             // Fallback: return best-so-far under max
             baseXp = bestBase;
             adjustedXp = bestAdjusted;
-            return bestSoFar.Count > 0 ? bestSoFar : new List<Monster> { pool[rng.Next(pool.Count)] };
+
+            if (bestSoFar.Count > 0)
+            {
+                stopReason = $"Fallback: max attempts reached ({maxAttempts}). Returning best-so-far under Max.";
+                return bestSoFar;
+            }
+
+            // Super edge fallback (should basically never happen)
+            var single = new List<Monster> { pool[rng.Next(pool.Count)] };
+            baseXp = single[0].XP;
+            adjustedXp = CalculateAdjustedXp(baseXp, 1);
+            stopReason = $"Fallback: no valid combo found, returning 1 random monster.";
+            return single;
         }
 
         // =========================================================

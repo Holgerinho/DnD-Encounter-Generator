@@ -10,6 +10,9 @@ namespace Dnd_Encounter_Generator.Domain
         public int PartyLevel { get; set; }
         public string Difficulty { get; set; } = "Easy";
         public int TotalXpReward { get; set; }
+        
+        public string DebugLog { get; set; } = "";
+
 
         // Loot settings (MVP)
         public string LootMode { get; set; } = "No loot"; // "No loot" | "Normal loot" | "Gold only"
