@@ -116,6 +116,50 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Width" Value="44"/>
         </Style>
+
+        <Style x:Key="RequiredNameBorder" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NameNeedsAttention}" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="3x" AutoReverse="True">
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                         From="1.0" To="0.35"
+                                         Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RequiredXpBorder" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding XpNeedsAttention}" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="3x" AutoReverse="True">
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                         From="1.0" To="0.35"
+                                         Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="22">
@@ -278,10 +322,11 @@
                         <StackPanel>
 
                             <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedMonster.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding IsInEditMode}"
-                                     Margin="0,0,0,12"/>
+                            <Border Style="{StaticResource RequiredNameBorder}" Margin="0,0,0,12">
+                                <TextBox Style="{StaticResource FieldTextBox}"
+                                         Text="{Binding SelectedMonster.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsInEditMode}"/>
+                            </Border>
 
                             <!-- HP / AC / XP -->
                             <Grid Margin="0,0,0,12">
@@ -346,27 +391,31 @@
                                 <!-- XP -->
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="XP" Style="{StaticResource FieldLabel}"/>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
 
-                                        <Slider Grid.Column="0"
-                                                Minimum="0" Maximum="5000"
-                                                TickFrequency="50"
-                                                IsSnapToTickEnabled="False"
-                                                Value="{Binding SelectedMonster.XP, Mode=TwoWay}"
-                                                IsEnabled="{Binding IsInEditMode}"
-                                                Margin="0,0,10,0"/>
-                                        <Border Grid.Column="1" Style="{StaticResource ValuePill}">
-                                            <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                                                     IsEnabled="{Binding IsInEditMode}"
-                                                     FontWeight="SemiBold"
-                                                     HorizontalAlignment="Center"/>
-                                        </Border>
-                                    </Grid>
+                                    <Border Style="{StaticResource RequiredXpBorder}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Slider Grid.Column="0"
+                                                    Minimum="0" Maximum="5000"
+                                                    TickFrequency="50"
+                                                    IsSnapToTickEnabled="False"
+                                                    Value="{Binding SelectedMonster.XP, Mode=TwoWay}"
+                                                    IsEnabled="{Binding IsInEditMode}"
+                                                    Margin="0,0,10,0"/>
+
+                                            <Border Grid.Column="1" Style="{StaticResource ValuePill}">
+                                                <TextBox Style="{StaticResource ValuePillTextBox}"
+                                                         Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                         IsEnabled="{Binding IsInEditMode}"
+                                                         FontWeight="SemiBold"
+                                                         HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
                                 </StackPanel>
                             </Grid>
 

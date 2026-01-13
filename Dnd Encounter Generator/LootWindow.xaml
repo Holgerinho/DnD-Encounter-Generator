@@ -118,6 +118,39 @@
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="CaretBrush" Value="#EAEAEA"/>
         </Style>
+
+        <!-- Blink / attention for required fields -->
+        <Style x:Key="RequiredFieldTextBox" TargetType="TextBox" BasedOn="{StaticResource FieldTextBox}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NameNeedsAttention}" Value="True">
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <Setter Property="BorderBrush" Value="Red"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Required field border for Value -->
+        <Style x:Key="RequiredValueBorder" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#2A3245"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ValueNeedsAttention}" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="3x" AutoReverse="True">
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                         From="1.0" To="0.35"
+                                         Duration="0:0:0.15"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="22">
@@ -293,7 +326,7 @@
                         <StackPanel>
 
                             <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Style="{StaticResource FieldTextBox}"
+                            <TextBox Style="{StaticResource RequiredFieldTextBox}"
                                      Text="{Binding SelectedLootName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsEnabled="{Binding IsInEditMode}"
                                      Margin="0,0,0,12"/>
@@ -337,34 +370,35 @@
                             </Border>
 
                             <TextBlock Text="Value" Style="{StaticResource FieldLabel}"/>
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="90" />
-                                </Grid.ColumnDefinitions>
 
-                                <!-- Slider -->
-                                <Slider Grid.Column="0"
-                                    Minimum="0"
-                                    Maximum="10000"
-                                    TickFrequency="100"
-                                    IsSnapToTickEnabled="False"
-                                    Value="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    IsEnabled="{Binding IsInEditMode}"
-                                    Margin="0,0,12,0"/>
+                            <Border Style="{StaticResource RequiredValueBorder}" Margin="0,0,0,12" Padding="0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
 
-                                <!-- Nummer-rutan (skrivbar i edit) -->
-                                <TextBox Grid.Column="1"
-                                     Style="{StaticResource FieldTextBox}"
-                                     Text="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding IsInEditMode}"
-                                     HorizontalContentAlignment="Center"
-                                     VerticalContentAlignment="Center"
-                                     Padding="6,4"
-                                     PreviewTextInput="ValueTextBox_PreviewTextInput"    
-                                     />
-                            </Grid>
+                                    <!-- Slider -->
+                                    <Slider Grid.Column="0"
+                                            Minimum="0"
+                                            Maximum="10000"
+                                            TickFrequency="100"
+                                            IsSnapToTickEnabled="False"
+                                            Value="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            IsEnabled="{Binding IsInEditMode}"
+                                            Margin="0,0,12,0"/>
 
+                                    <!-- Nummer-rutan -->
+                                    <TextBox Grid.Column="1"
+                                             Style="{StaticResource FieldTextBox}"
+                                             Text="{Binding SelectedLootValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsInEditMode}"
+                                             HorizontalContentAlignment="Center"
+                                             VerticalContentAlignment="Center"
+                                             Padding="6,4"
+                                             PreviewTextInput="ValueTextBox_PreviewTextInput"/>
+                                </Grid>
+                            </Border>
                             <TextBlock Text="Description (optional)" Style="{StaticResource FieldLabel}"/>
                             <TextBox Style="{StaticResource FieldTextBox}"
                                      Text="{Binding SelectedLootDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

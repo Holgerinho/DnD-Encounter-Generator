@@ -220,6 +220,10 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
     private bool _needsAttention;
 
+    private bool HasValidLootName
+    => SelectedLoot != null && !string.IsNullOrWhiteSpace(SelectedLoot.Name);
+
+
     public bool NeedsAttention
     {
         get => _needsAttention;
@@ -255,7 +259,7 @@ public class LootWindowViewModel : INotifyPropertyChanged
         BackCommand = new RelayCommand(() => { });
     }
 
-    public async Task LoadAsync()
+    public async Task LoadAsync(int? selectLootId = null)
     {
         using var db = new AppDbContextFactory().CreateDbContext();
 
@@ -268,11 +272,21 @@ public class LootWindowViewModel : INotifyPropertyChanged
         foreach (var l in loot)
             LootItems.Add(new LootDisplayItem(l));
 
-        SelectedLootItem = null;
-        SelectedLoot = null;
         IsEditing = false;
         IsCreating = false;
+
+        if (selectLootId.HasValue)
+        {
+            SelectedLootItem = LootItems.FirstOrDefault(x => x.Id == selectLootId.Value);
+            // SelectedLoot byggs automatiskt via SelectedLootItem-settern
+        }
+        else
+        {
+            SelectedLootItem = null;
+            SelectedLoot = null;
+        }
     }
+
 
     private void BuildSelectedLootCopyFromSelection()
     {
@@ -348,13 +362,29 @@ public class LootWindowViewModel : INotifyPropertyChanged
     {
         if (SelectedLoot == null) return;
 
+        // VALIDATION
+        if (string.IsNullOrWhiteSpace(SelectedLoot.Name))
+        {
+            NameNeedsAttention = true;
+            await Task.Delay(250);
+            NameNeedsAttention = false;
+            return;
+        }
+
+        if (SelectedLoot.Value <= 0)
+        {
+            TriggerValueAttention();
+            return;
+        }
+
+        int? savedId = null;
         using var db = new AppDbContextFactory().CreateDbContext();
 
         if (IsCreating)
         {
             var entity = new LootItem
             {
-                Name = SelectedLoot.Name,
+                Name = SelectedLoot.Name.Trim(),
                 Description = SelectedLoot.Description,
                 Value = SelectedLoot.Value,
                 Rarity = SelectedLoot.Rarity,
@@ -364,22 +394,25 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
             db.LootItems.Add(entity);
             await db.SaveChangesAsync();
+            savedId = entity.Id;
         }
         else
         {
             var entity = await db.LootItems.FirstAsync(x => x.Id == SelectedLoot.Id);
 
-            entity.Name = SelectedLoot.Name;
+            entity.Name = SelectedLoot.Name.Trim();
             entity.Description = SelectedLoot.Description;
             entity.Value = SelectedLoot.Value;
             entity.Rarity = SelectedLoot.Rarity;
             entity.AttunementRequired = SelectedLoot.AttunementRequired;
 
             await db.SaveChangesAsync();
+            savedId = entity.Id;
         }
 
-        await LoadAsync();
+        await LoadAsync(savedId);
     }
+
 
     private async Task DeleteAsync()
     {
@@ -494,6 +527,45 @@ public class LootWindowViewModel : INotifyPropertyChanged
         return false;
     }
 
+    private bool _nameNeedsAttention;
+    public bool NameNeedsAttention
+    {
+        get => _nameNeedsAttention;
+        set { _nameNeedsAttention = value; OnPropertyChanged(); }
+    }
+
+    private async Task BlinkAsync(params Action[] setTrueActions)
+    {
+        // slå på blink-flagga(or)
+        foreach (var a in setTrueActions) a();
+
+        // stäng av efter en kort stund
+        await Task.Delay(250);
+        NameNeedsAttention = false;
+    }
+
+    private bool _valueNeedsAttention;
+    public bool ValueNeedsAttention
+    {
+        get => _valueNeedsAttention;
+        private set
+        {
+            if (_valueNeedsAttention == value) return;
+            _valueNeedsAttention = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private void TriggerValueAttention()
+    {
+        ValueNeedsAttention = true;
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1200);
+            Application.Current.Dispatcher.Invoke(() => ValueNeedsAttention = false);
+        });
+    }
 
     // Wrapper för listan
     public class LootDisplayItem
