@@ -246,7 +246,6 @@ namespace Dnd_Encounter_Generator.ViewModels
                         ? string.Join("\n", encounter.Loot.Select(l => $"- {l.Name} ({l.Rarity})"))
                         : "(none)");
 
-
                 StatusText = "Done";
             }
             catch (Exception ex)
