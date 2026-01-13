@@ -18,6 +18,9 @@ public class MonsterViewModel : INotifyPropertyChanged
         _monster = monster;
     }
 
+    private bool _xpWasChanged;
+    public bool XpWasChanged => _xpWasChanged;
+
     // === Database Properties med validering ===
 
     // Id behöver ingen validering, bara passera igenom
@@ -84,8 +87,13 @@ public class MonsterViewModel : INotifyPropertyChanged
             if (value < 0) value = 0;
             else if (value > 5000) value = 5000;
 
+            if (_monster.XP == value) return;
+
             _monster.XP = value;
+            _xpWasChanged = true;
+
             OnPropertyChanged();
+            OnPropertyChanged(nameof(XpWasChanged));
         }
     }
 

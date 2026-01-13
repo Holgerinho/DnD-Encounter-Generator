@@ -7,6 +7,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using System.Windows;
+using System.Threading.Tasks;
 
 namespace Dnd_Encounter_Generator.ViewModels;
 
@@ -112,6 +114,40 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         }
     }
 
+    private bool _nameNeedsAttention;
+    public bool NameNeedsAttention
+    {
+        get => _nameNeedsAttention;
+        private set { _nameNeedsAttention = value; OnPropertyChanged(); }
+    }
+
+    private bool _xpNeedsAttention;
+    public bool XpNeedsAttention
+    {
+        get => _xpNeedsAttention;
+        private set { _xpNeedsAttention = value; OnPropertyChanged(); }
+    }
+
+    private void TriggerNameAttention()
+    {
+        NameNeedsAttention = true;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1200);
+            Application.Current.Dispatcher.Invoke(() => NameNeedsAttention = false);
+        });
+    }
+
+    private void TriggerXpAttention()
+    {
+        XpNeedsAttention = true;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1200);
+            Application.Current.Dispatcher.Invoke(() => XpNeedsAttention = false);
+        });
+    }
+
     // === Commands ===
     public ICommand NewCommand { get; }
     public ICommand EditCommand { get; }
@@ -211,7 +247,23 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
     private async void ExecuteSave()
     {
+        int? savedMonsterId = null;
+
         if (SelectedMonster == null) return;
+
+        // VALIDATION: Name krävs
+        if (string.IsNullOrWhiteSpace(SelectedMonster.Name))
+        {
+            TriggerNameAttention();
+            return;
+        }
+
+        // VALIDATION: användaren måste ha ändrat XP
+        if (!SelectedMonster.XpWasChanged)
+        {
+            TriggerXpAttention();
+            return;
+        }
 
         using var db = new AppDbContextFactory().CreateDbContext();
 
@@ -261,6 +313,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
             db.Monsters.Add(newMonster);
             await db.SaveChangesAsync();
+
+            savedMonsterId = newMonster.Id;
         }
         else if (IsEditing)
         {
@@ -313,6 +367,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
                 }
 
                 await db.SaveChangesAsync();
+
+                savedMonsterId = existingMonster.Id;
             }
         }
 
@@ -320,6 +376,12 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         IsCreating = false;
         IsEditing = false;
         await LoadAsync();
+
+        if (savedMonsterId.HasValue)
+        {
+            SelectedMonster = Monsters
+                .FirstOrDefault(m => m.Id == savedMonsterId.Value);
+        }
     }
 
     private async void ExecuteCancel()
