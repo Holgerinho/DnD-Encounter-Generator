@@ -12,6 +12,7 @@ public class Monster
     public int AC { get; set; }
     public int HP { get; set; }
     public string? Description { get; set; }
+    public bool IsOfficial { get; set; } = true;
 
     // === Navigation Properties (EF Core) ===
     public ICollection<MonsterEnvironmentJT> Environments { get; set; } = new List<MonsterEnvironmentJT>();

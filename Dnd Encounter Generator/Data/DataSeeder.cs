@@ -59,13 +59,6 @@ public static class DataSeeder
         // =========================
         // Monsters (Name + XP)
         // =========================
-        // 1) Hämta alla monsters som redan finns i DB
-        var dbMonsters = await db.Monsters.ToListAsync();
-
-        // 2) Map: Name -> Monster (case-insensitive)
-        var dbMonsterByName = dbMonsters
-            .ToDictionary(m => m.Name, StringComparer.OrdinalIgnoreCase);
-
         // 3) Define ALL monsters in memory (XP + AC + HP)
         var allMonsters = new List<Monster>
         {
@@ -395,14 +388,50 @@ public static class DataSeeder
             new Monster { Name = "Yuan-ti Pureblood", XP = 200, AC = 11, HP = 40 },
             new Monster { Name = "Zombie", XP = 50, AC = 8, HP = 22 },
             };
+        // 0) “Repair”: markera gamla seedade rows som official baserat på namnlistan
+        var officialMonsterNames = allMonsters
+            .Select(x => x.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // EXTRA: om något råkat bli IsOfficial=true men INTE finns i officiella listan, fixa tillbaka
+        var wronglyOfficial = await db.Monsters
+            .Where(m => m.IsOfficial && !officialMonsterNames.Contains(m.Name))
+            .ToListAsync();
+
+        foreach (var m in wronglyOfficial)
+            m.IsOfficial = false;
+
+        await db.SaveChangesAsync();
+
+        var monstersNeedingFix = await db.Monsters
+            .Where(x => officialMonsterNames.Contains(x.Name) && !x.IsOfficial)
+            .ToListAsync();
+
+        foreach (var x in monstersNeedingFix)
+            x.IsOfficial = true;
+
+        await db.SaveChangesAsync();
+
+        // 1) Hämta alla OFFICIAL monsters som redan finns i DB
+        var dbMonsters = await db.Monsters
+            .Where(m => officialMonsterNames.Contains(m.Name))
+            .ToListAsync();
+
+        // 2) Map: Name -> Monster (case-insensitive)
+        var dbMonsterByName = dbMonsters
+            .ToDictionary(m => m.Name, StringComparer.OrdinalIgnoreCase);
+
         // 4) UPSERT: uppdatera om finns, annars lägg till
         foreach (var monster in allMonsters)
         {
+            monster.IsOfficial = true;
+
             if (dbMonsterByName.TryGetValue(monster.Name, out var existing))
             {
                 existing.XP = monster.XP;
                 existing.AC = monster.AC;
                 existing.HP = monster.HP;
+                existing.IsOfficial = true;
             }
             else
             {
@@ -410,6 +439,8 @@ public static class DataSeeder
                 dbMonsterByName[monster.Name] = monster;
             }
         }
+
+        await db.SaveChangesAsync();
 
         // =========================
         // Loot Items (Common)
@@ -553,8 +584,23 @@ public static class DataSeeder
         // Loot Items (UPSERT)
         // =========================
 
-        // 1) Hämta alla loot items som redan finns i DB
-        var dbLootItems = await db.LootItems.ToListAsync();
+        // 0) “Repair”: markera gamla seedade rows som official baserat på namnlistan
+        var officialLootNames = allLootItems.Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var lootNeedingFix = await db.LootItems
+            .Where(x => officialLootNames.Contains(x.Name) && !x.IsOfficial)
+            .ToListAsync();
+
+        foreach (var x in lootNeedingFix)
+            x.IsOfficial = true;
+
+        await db.SaveChangesAsync();
+
+
+        // 1) Hämta alla OFFICIAL loot items som redan finns i DB (nu blir det korrekt)
+        var dbLootItems = await db.LootItems
+            .Where(i => i.IsOfficial)
+            .ToListAsync();
 
         // 2) Map: Name -> LootItem (case-insensitive)
         var dbLootByName = dbLootItems
@@ -563,14 +609,21 @@ public static class DataSeeder
         // 3) UPSERT: uppdatera om finns, annars lägg till
         foreach (var loot in allLootItems)
         {
+            loot.IsOfficial = true;
+
             if (dbLootByName.TryGetValue(loot.Name, out var existing))
             {
+                // Uppdatera ENDAST om den som finns redan är official.
+                // Om det är en user-item med samma namn: rör den inte.
+                if (!existing.IsOfficial)
+                    continue;
+
                 existing.Rarity = loot.Rarity;
                 existing.AttunementRequired = loot.AttunementRequired;
-
-                // Valfritt: om ni vill att seedern ska "äga" Value/Description också
                 existing.Value = loot.Value;
                 existing.Description = loot.Description;
+
+                existing.IsOfficial = true; // safe
             }
             else
             {

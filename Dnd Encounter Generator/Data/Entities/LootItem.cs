@@ -9,4 +9,5 @@ public class LootItem
     public int Value { get; set; }
     public string Rarity { get; set; } = "";
     public bool AttunementRequired { get; set; }
+    public bool IsOfficial { get; set; } = true;
 }

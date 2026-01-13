@@ -244,8 +244,8 @@ public class LootWindowViewModel : INotifyPropertyChanged
     public LootWindowViewModel()
     {
         NewCommand = new RelayCommand(StartNew);
-        EditCommand = new RelayCommand(StartEdit, () => IsLootSelected);
-        DeleteCommand = new RelayCommand(async () => await DeleteAsync(), () => IsLootSelected);
+        EditCommand = new RelayCommand(StartEdit, () => IsLootSelected && SelectedLoot?.IsOfficial == false);
+        DeleteCommand = new RelayCommand(async () => await DeleteAsync(), () => IsLootSelected && SelectedLoot?.IsOfficial == false);
 
         SaveCommand = new RelayCommand(async () => await SaveAsync(), () => IsInEditMode && SelectedLoot != null);
         CancelCommand = new RelayCommand(Cancel, () => IsInEditMode);
@@ -293,7 +293,8 @@ public class LootWindowViewModel : INotifyPropertyChanged
             Description = src.Description,
             Value = src.Value,
             Rarity = src.Rarity,
-            AttunementRequired = src.AttunementRequired
+            AttunementRequired = src.AttunementRequired,
+            IsOfficial = src.IsOfficial
         };
 
         CaptureSnapshot();
@@ -321,7 +322,8 @@ public class LootWindowViewModel : INotifyPropertyChanged
             Description = "",
             Value = 0,
             Rarity = "Common",
-            AttunementRequired = false
+            AttunementRequired = false,
+            IsOfficial = false
         };
 
         IsCreating = true;
@@ -356,7 +358,8 @@ public class LootWindowViewModel : INotifyPropertyChanged
                 Description = SelectedLoot.Description,
                 Value = SelectedLoot.Value,
                 Rarity = SelectedLoot.Rarity,
-                AttunementRequired = SelectedLoot.AttunementRequired
+                AttunementRequired = SelectedLoot.AttunementRequired,
+                IsOfficial = false
             };
 
             db.LootItems.Add(entity);

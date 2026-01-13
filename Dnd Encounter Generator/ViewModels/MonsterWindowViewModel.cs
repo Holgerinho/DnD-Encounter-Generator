@@ -133,8 +133,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     public MonsterWindowViewModel()
     {
         NewCommand = new RelayCommand(ExecuteNew);
-        EditCommand = new RelayCommand(ExecuteEdit, () => IsMonsterSelected);
-        DeleteCommand = new RelayCommand(ExecuteDelete, () => IsMonsterSelected);
+        EditCommand = new RelayCommand(ExecuteEdit, () => IsMonsterSelected && SelectedMonster?.IsOfficial == false);
+        DeleteCommand = new RelayCommand(ExecuteDelete, () => IsMonsterSelected && SelectedMonster?.IsOfficial == false);
         SaveCommand = new RelayCommand(ExecuteSave, () => IsInEditMode);
         CancelCommand = new RelayCommand(ExecuteCancel, () => IsInEditMode);
         HomeCommand = new RelayCommand(ExecuteHome);
@@ -175,7 +175,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
             Name = "New Monster",
             HP = 10,
             AC = 10,
-            XP = 0
+            XP = 0,
+            IsOfficial = false
         };
         SelectedMonster = new MonsterViewModel(newMonster);
         IsCreating = true;
@@ -226,7 +227,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
                 HP = entity.HP,
                 AC = entity.AC,
                 XP = entity.XP,
-                Description = entity.Description
+                Description = entity.Description,
+                IsOfficial = false
             };
 
             // Lägg till environment tags

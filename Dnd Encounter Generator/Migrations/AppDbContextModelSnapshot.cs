@@ -56,6 +56,9 @@ namespace Dnd_Encounter_Generator.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsOfficial")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -91,6 +94,9 @@ namespace Dnd_Encounter_Generator.Migrations
 
                     b.Property<int>("HP")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsOfficial")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()

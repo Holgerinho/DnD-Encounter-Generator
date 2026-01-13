@@ -22,6 +22,16 @@ public class MonsterViewModel : INotifyPropertyChanged
 
     // Id behöver ingen validering, bara passera igenom
     public int Id => _monster.Id;
+    public bool IsOfficial
+    {
+        get => _monster.IsOfficial;
+        set
+        {
+            if (_monster.IsOfficial == value) return;
+            _monster.IsOfficial = value;
+            OnPropertyChanged();
+        }
+    }
 
     // Name - ingen validering behövs, men vi wrappar för binding
     public string Name
@@ -342,6 +352,11 @@ public class MonsterViewModel : INotifyPropertyChanged
             _monster.TagUndead = value;
             OnPropertyChanged();
         }
+    }
+
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(IsOfficial));
     }
 
     // === Public Method för att få ut underliggande entity ===
