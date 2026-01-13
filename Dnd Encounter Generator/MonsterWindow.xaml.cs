@@ -1,4 +1,7 @@
-﻿using System.Windows;
+﻿using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Dnd_Encounter_Generator.ViewModels;
 
 namespace Dnd_Encounter_Generator;
@@ -6,6 +9,7 @@ namespace Dnd_Encounter_Generator;
 public partial class MonsterWindow : Window
 {
     private readonly MonsterWindowViewModel _vm = new();
+    private static readonly Regex _digitsOnly = new Regex("^[0-9]+$");
 
     public MonsterWindow()
     {
@@ -66,5 +70,22 @@ public partial class MonsterWindow : Window
         var lootWindow = new LootWindow();
         lootWindow.Show();
         Close();
+    }
+    private void NumberOnly_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        e.Handled = !_digitsOnly.IsMatch(e.Text);
+    }
+
+    private void NumberOnly_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (!e.SourceDataObject.GetDataPresent(DataFormats.UnicodeText, true))
+        {
+            e.CancelCommand();
+            return;
+        }
+
+        var text = e.SourceDataObject.GetData(DataFormats.UnicodeText) as string ?? "";
+        if (!_digitsOnly.IsMatch(text))
+            e.CancelCommand();
     }
 }

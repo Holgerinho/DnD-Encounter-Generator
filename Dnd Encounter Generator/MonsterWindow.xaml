@@ -114,7 +114,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="Width" Value="44"/>
+            <Setter Property="Width" Value="50"/>
         </Style>
 
         <Style x:Key="RequiredNameBorder" TargetType="Border">
@@ -230,13 +230,11 @@
                         <Button Content="Edit"
                                 Style="{StaticResource RoundedButton}"
                                 Margin="0,0,10,0"
-                                Command="{Binding EditCommand}"
-                                IsEnabled="{Binding IsMonsterSelected}"/>
+                                Command="{Binding EditCommand}"/>
 
                         <Button Content="Delete"
                                 Style="{StaticResource RoundedButton}"
-                                Command="{Binding DeleteCommand}"
-                                IsEnabled="{Binding IsMonsterSelected}"/>
+                                Command="{Binding DeleteCommand}"/>
                     </StackPanel>
 
                     <!-- List -->
@@ -354,8 +352,10 @@
                                                 Margin="0,0,10,0"/>
                                         <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.HP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                     Text="{Binding SelectedMonster.HPText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                      IsEnabled="{Binding IsInEditMode}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"
                                                      FontWeight="SemiBold"
                                                      HorizontalAlignment="Center"/>
                                         </Border>
@@ -380,8 +380,10 @@
                                                 Margin="0,0,10,0"/>
                                         <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                             <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                     Text="{Binding SelectedMonster.AC, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                     Text="{Binding SelectedMonster.ACText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                      IsEnabled="{Binding IsInEditMode}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"
                                                      FontWeight="SemiBold"
                                                      HorizontalAlignment="Center"/>
                                         </Border>
@@ -400,7 +402,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <Slider Grid.Column="0"
-                                                    Minimum="0" Maximum="5000"
+                                                    Minimum="0" Maximum="150000"
                                                     TickFrequency="50"
                                                     IsSnapToTickEnabled="False"
                                                     Value="{Binding SelectedMonster.XP, Mode=TwoWay}"
@@ -409,8 +411,10 @@
 
                                             <Border Grid.Column="1" Style="{StaticResource ValuePill}">
                                                 <TextBox Style="{StaticResource ValuePillTextBox}"
-                                                         Text="{Binding SelectedMonster.XP, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                         Text="{Binding SelectedMonster.XPText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          IsEnabled="{Binding IsInEditMode}"
+                                                         PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                         DataObject.Pasting="NumberOnly_Pasting"
                                                          FontWeight="SemiBold"
                                                          HorizontalAlignment="Center"/>
                                             </Border>

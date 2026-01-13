@@ -14,6 +14,8 @@ namespace Dnd_Encounter_Generator.ViewModels;
 
 public class MonsterWindowViewModel : INotifyPropertyChanged
 {
+    private bool _isLoading;
+
     // === Collections ===
     public ObservableCollection<MonsterViewModel> Monsters { get; } = new();
 
@@ -25,16 +27,14 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
         set
         {
             // Om vi försöker byta monster medan vi är i edit/create mode
-            if (IsInEditMode && value != _selectedMonster && _selectedMonster != null)
+            if (!_isLoading && IsInEditMode && value != _selectedMonster && _selectedMonster != null)
             {
-                // Visa varning till användaren
                 System.Windows.MessageBox.Show(
                     "You have unsaved changes. Please save your work or press Cancel before switching to another monster.",
                     "Unsaved Changes",
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
 
-                // Förhindra bytet - behåll den nuvarande selectionen
                 return;
             }
 
@@ -67,6 +67,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
             ((RelayCommand)SaveCommand).RaiseCanExecuteChanged();
             ((RelayCommand)CancelCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)EditCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)DeleteCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -85,6 +87,8 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
 
             ((RelayCommand)SaveCommand).RaiseCanExecuteChanged();
             ((RelayCommand)CancelCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)EditCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)DeleteCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -169,8 +173,10 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     public MonsterWindowViewModel()
     {
         NewCommand = new RelayCommand(ExecuteNew);
-        EditCommand = new RelayCommand(ExecuteEdit, () => IsMonsterSelected && SelectedMonster?.IsOfficial == false);
-        DeleteCommand = new RelayCommand(ExecuteDelete, () => IsMonsterSelected && SelectedMonster?.IsOfficial == false);
+        EditCommand = new RelayCommand(ExecuteEdit, () =>
+            IsMonsterSelected && SelectedMonster?.IsOfficial == false && !IsInEditMode);
+        DeleteCommand = new RelayCommand(ExecuteDelete, () =>
+            IsMonsterSelected && SelectedMonster?.IsOfficial == false && !IsInEditMode);
         SaveCommand = new RelayCommand(ExecuteSave, () => IsInEditMode);
         CancelCommand = new RelayCommand(ExecuteCancel, () => IsInEditMode);
         HomeCommand = new RelayCommand(ExecuteHome);
@@ -180,26 +186,31 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     // === Public Methods ===
     public async Task LoadAsync()
     {
-        using var db = new AppDbContextFactory().CreateDbContext();
+        _isLoading = true;
+        try
+        {
+            using var db = new AppDbContextFactory().CreateDbContext();
 
-        // Ladda alla tags för senare användning
-        _allEnvironmentTags = await db.EnvironmentTags.ToListAsync();
-        _allMonsterTypeTags = await db.MonsterTypeTags.ToListAsync();
+            _allEnvironmentTags = await db.EnvironmentTags.ToListAsync();
+            _allMonsterTypeTags = await db.MonsterTypeTags.ToListAsync();
 
-        // Ladda monsters MED navigation properties
-        var monsters = await db.Monsters
-            .Include(m => m.Environments).ThenInclude(e => e.EnvironmentTag)
-            .Include(m => m.Types).ThenInclude(t => t.MonsterTypeTag)
-            .AsNoTracking()
-            .OrderBy(m => m.Name)
-            .ToListAsync();
+            var monsters = await db.Monsters
+                .Include(m => m.Environments).ThenInclude(e => e.EnvironmentTag)
+                .Include(m => m.Types).ThenInclude(t => t.MonsterTypeTag)
+                .AsNoTracking()
+                .OrderBy(m => m.Name)
+                .ToListAsync();
 
-        Monsters.Clear();
-        // Wrappar varje Monster i en MonsterViewModel
-        foreach (var m in monsters)
-            Monsters.Add(new MonsterViewModel(m));
+            Monsters.Clear();
+            foreach (var m in monsters)
+                Monsters.Add(new MonsterViewModel(m));
 
-        SelectedMonster = null;
+            SelectedMonster = null;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     // === Command Implementations ===

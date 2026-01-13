@@ -59,6 +59,7 @@ public class MonsterViewModel : INotifyPropertyChanged
 
             _monster.HP = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(HPText));
         }
     }
 
@@ -74,18 +75,18 @@ public class MonsterViewModel : INotifyPropertyChanged
 
             _monster.AC = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ACText));
         }
     }
 
-    // XP - validering: 0-5000
+    // XP - validering: 0-150000
     public int XP
     {
         get => _monster.XP;
         set
         {
-            // Klampa värdet mellan 0 och 5000
             if (value < 0) value = 0;
-            else if (value > 5000) value = 5000;
+            else if (value > 150000) value = 150000;
 
             if (_monster.XP == value) return;
 
@@ -93,9 +94,84 @@ public class MonsterViewModel : INotifyPropertyChanged
             _xpWasChanged = true;
 
             OnPropertyChanged();
+            OnPropertyChanged(nameof(XPText));
             OnPropertyChanged(nameof(XpWasChanged));
         }
     }
+
+    public string HPText
+    {
+        get => _monster.HP.ToString();
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                HP = 1;
+                OnPropertyChanged(nameof(HPText));
+                return;
+            }
+
+            if (!long.TryParse(value, out var parsed))
+            {
+                // ogiltigt -> återställ texten till senaste giltiga
+                OnPropertyChanged(nameof(HPText));
+                return;
+            }
+
+            parsed = Math.Clamp(parsed, 1L, 500L);
+            HP = (int)parsed;
+            OnPropertyChanged(nameof(HPText));
+        }
+    }
+
+    public string ACText
+    {
+        get => _monster.AC.ToString();
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                AC = 1;
+                OnPropertyChanged(nameof(ACText));
+                return;
+            }
+
+            if (!long.TryParse(value, out var parsed))
+            {
+                OnPropertyChanged(nameof(ACText));
+                return;
+            }
+
+            parsed = Math.Clamp(parsed, 1L, 30L);
+            AC = (int)parsed;
+            OnPropertyChanged(nameof(ACText));
+        }
+    }
+
+    public string XPText
+    {
+        get => _monster.XP.ToString();
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                XP = 0;
+                OnPropertyChanged(nameof(XPText));
+                return;
+            }
+
+            if (!long.TryParse(value, out var parsed))
+            {
+                OnPropertyChanged(nameof(XPText));
+                return;
+            }
+
+            parsed = Math.Clamp(parsed, 0L, 150000L);
+            XP = (int)parsed;
+            OnPropertyChanged(nameof(XPText));
+        }
+    }
+
 
     // Description - ingen validering
     public string? Description

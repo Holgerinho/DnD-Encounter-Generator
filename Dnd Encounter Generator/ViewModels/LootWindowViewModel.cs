@@ -250,7 +250,6 @@ public class LootWindowViewModel : INotifyPropertyChanged
         NewCommand = new RelayCommand(StartNew);
         EditCommand = new RelayCommand(StartEdit, () => IsLootSelected && SelectedLoot?.IsOfficial == false);
         DeleteCommand = new RelayCommand(async () => await DeleteAsync(), () => IsLootSelected && SelectedLoot?.IsOfficial == false);
-
         SaveCommand = new RelayCommand(async () => await SaveAsync(), () => IsInEditMode && SelectedLoot != null);
         CancelCommand = new RelayCommand(Cancel, () => IsInEditMode);
 
@@ -317,8 +316,14 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
     private void StartEdit()
     {
-        if (BlockActionIfUnsaved()) return;
+        if (IsInEditMode)
+        {
+            RequireSaveOrCancelAttention();
+            return;
+        }
+
         if (SelectedLoot == null) return;
+
         IsEditing = true;
         IsCreating = false;
         CaptureSnapshot();
@@ -416,7 +421,13 @@ public class LootWindowViewModel : INotifyPropertyChanged
 
     private async Task DeleteAsync()
     {
-        if (BlockActionIfUnsaved()) return;
+        // If you're in Edit/New mode, don't allow delete — blink Save/Cancel to explain why.
+        if (IsInEditMode)
+        {
+            RequireSaveOrCancelAttention();
+            return;
+        }
+
         if (SelectedLootItem == null) return;
 
         using var db = new AppDbContextFactory().CreateDbContext();
