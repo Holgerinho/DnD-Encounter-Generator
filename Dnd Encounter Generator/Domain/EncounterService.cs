@@ -1,10 +1,6 @@
 ﻿// File: Services/EncounterService.cs
-// PRIO 2: Monsters by XP budget (adjusted XP) + Loot from base XP reward (1 XP = 1 sp)
-// - Loot modes:
-//   - "No loot"   => none
-//   - "Gold only" => all coins (converted to gp/sp)
-//   - "Normal loot" => 50..100% items + rest coins, leftover item budget spills to coins
-// - DebugLog gets appended with both monsters + loot explanation
+// PRIO 3 (Step C): Resolve selected tag *names* -> TagIds, early-fail if impossible,
+// and pass TagIds into the monster picking loop (which will do the reroll logic in Step D).
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +9,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Dnd_Encounter_Generator.Data;
 using Dnd_Encounter_Generator.Data.Entities;
+using Dnd_Encounter_Generator.Data.Junctions;
 using Dnd_Encounter_Generator.Domain;
 
 namespace Dnd_Encounter_Generator.Services
@@ -56,8 +53,6 @@ namespace Dnd_Encounter_Generator.Services
 
         // =========================================================
         // STEP 2.5: Currency helpers (NO DB HERE)
-        // 1 XP = 1 Silver (sp)
-        // 1 Gold (gp) = 10 Silver (sp)
         // =========================================================
         private void ConvertSilverToGoldSilver(int totalSilver, out int gold, out int silver)
         {
@@ -126,13 +121,8 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
-        // STEP 4/5/6: LOOT (PRIO 2) - Option A
-        // Model: 1 XP = 1 sp
-        // - Gold only  => all coins
-        // - Normal loot => random 50..100% items, rest coins
-        // - Item picking uses a window (default 10 sp). Leftover spills to coins.
+        // STEP 4/5/6: LOOT (PRIO 2) - Option A (unchanged)
         // =========================================================
-
         private const int ItemWindowSilver = 10;
 
         private int RollItemPercent(Random rng) => rng.Next(50, 101); // inclusive 50..100
@@ -164,7 +154,6 @@ namespace Dnd_Encounter_Generator.Services
             {
                 attempts++;
 
-                // Close enough => stop; leftover becomes coins
                 if (leftoverSilver <= windowSilver)
                 {
                     stopReason = $"Within item window (<= {windowSilver} sp) after {attempts} attempts ✔";
@@ -174,13 +163,9 @@ namespace Dnd_Encounter_Generator.Services
                 var pick = pool[rng.Next(pool.Count)];
                 var value = pick.Value; // treat as "sp"
 
-                // Skip invalid/non-positive values
                 if (value <= 0) continue;
-
-                // Too expensive => try again
                 if (value > leftoverSilver) continue;
 
-                // Accept
                 chosen.Add(pick);
                 usedSilver += value;
                 leftoverSilver -= value;
@@ -190,14 +175,8 @@ namespace Dnd_Encounter_Generator.Services
             return chosen;
         }
 
-        /// <summary>
-        /// Applies loot onto an encounter, using base XP reward as currency (1 XP = 1 sp).
-        /// Writes (Gold, Silver) where 1 gp = 10 sp, and fills Encounter.Loot list.
-        /// Also appends loot debug info to Encounter.DebugLog.
-        /// </summary>
         private void ApplyLootFromXpBudget(Encounter encounter)
         {
-            // reset so regenerating doesn't stack
             encounter.Loot ??= new List<LootItem>();
             encounter.Loot.Clear();
             encounter.Gold = 0;
@@ -205,17 +184,11 @@ namespace Dnd_Encounter_Generator.Services
 
             var lootMode = (encounter.LootMode ?? "No loot").Trim();
 
-            // No loot
             if (lootMode.Equals("No loot", StringComparison.OrdinalIgnoreCase))
-            {
-                // keep DebugLog as-is
                 return;
-            }
 
-            // Total silver budget is BASE XP reward (1 xp = 1 sp)
             var totalSilverBudget = Math.Max(0, encounter.TotalXpReward);
 
-            // Gold only => all coins
             if (lootMode.Equals("Gold only", StringComparison.OrdinalIgnoreCase))
             {
                 ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
@@ -233,14 +206,12 @@ namespace Dnd_Encounter_Generator.Services
                 return;
             }
 
-            // Normal loot
             using var db = _factory.CreateDbContext();
 
             var lootPool = db.LootItems
                 .AsNoTracking()
                 .ToList();
 
-            // No loot in DB => fallback coins
             if (lootPool.Count == 0)
             {
                 ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
@@ -265,7 +236,6 @@ namespace Dnd_Encounter_Generator.Services
             var itemsBudget = (int)Math.Round(totalSilverBudget * (itemPercent / 100.0));
             var coinsBudget = totalSilverBudget - itemsBudget;
 
-            // Pick items; leftover spills to coins
             var items = PickLootItemsBySilverBudget(
                 pool: lootPool,
                 targetSilver: itemsBudget,
@@ -282,7 +252,6 @@ namespace Dnd_Encounter_Generator.Services
             encounter.Gold = gold;
             encounter.Silver = silver;
 
-            // Append loot debug
             var sb = new StringBuilder();
             sb.AppendLine();
             sb.AppendLine("=== LOOT (PRIO 2) ===");
@@ -315,19 +284,66 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
+        // PRIO 3 (Step C): Resolve selected tag NAMES -> TagIds
+        // =========================================================
+        private static List<int> ResolveEnvironmentTagIds(AppDbContext db, List<string> selectedEnvironmentNames)
+        {
+            if (selectedEnvironmentNames == null || selectedEnvironmentNames.Count == 0)
+                return new List<int>();
+
+            var normalized = selectedEnvironmentNames
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Select(n => n.Trim())
+                .ToList();
+
+            if (normalized.Count == 0)
+                return new List<int>();
+
+            return db.EnvironmentTags
+                .AsNoTracking()
+                .Where(t => normalized.Contains(t.Name))
+                .Select(t => t.Id)
+                .ToList();
+        }
+
+        private static List<int> ResolveMonsterTypeTagIds(AppDbContext db, List<string> selectedMonsterTypeNames)
+        {
+            if (selectedMonsterTypeNames == null || selectedMonsterTypeNames.Count == 0)
+                return new List<int>();
+
+            var normalized = selectedMonsterTypeNames
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Select(n => n.Trim())
+                .ToList();
+
+            if (normalized.Count == 0)
+                return new List<int>();
+
+            return db.MonsterTypeTags
+                .AsNoTracking()
+                .Where(t => normalized.Contains(t.Name))
+                .Select(t => t.Id)
+                .ToList();
+        }
+
+        // =========================================================
         // Monsters by budget (DB + loop) + applies loot at the end
+        // PRIO 3: now accepts selected tag names (from VM)
         // =========================================================
         public Encounter CreateEncounterMonstersByBudget(
             int partySize,
             int partyLevel,
             string difficulty,
             string lootMode = "No loot",
-            bool magicItemsAllowed = false)
+            bool magicItemsAllowed = false,
+            List<string>? selectedEnvironmentNames = null,
+            List<string>? selectedMonsterTypeNames = null)
         {
             var budget = GetXpBudget(partySize, partyLevel, difficulty);
 
             using var db = _factory.CreateDbContext();
 
+            // Load monsters (pool)
             var pool = db.Monsters
                 .AsNoTracking()
                 .ToList();
@@ -335,7 +351,73 @@ namespace Dnd_Encounter_Generator.Services
             if (pool.Count == 0)
                 throw new InvalidOperationException("No monsters found in database.");
 
-            var selected = PickMonstersToMatchBudget(pool, budget, out var baseXp, out var adjustedXp, out var stopReason);
+            // STEP C: Resolve selected tag names -> TagIds
+            var envNames = selectedEnvironmentNames ?? new List<string>();
+            var typeNames = selectedMonsterTypeNames ?? new List<string>();
+
+            var selectedEnvTagIds = ResolveEnvironmentTagIds(db, envNames);
+            var selectedTypeTagIds = ResolveMonsterTypeTagIds(db, typeNames);
+
+            // Preload junctions once (cheap + avoids spamming DB inside loop)
+            var envJt = db.Set<MonsterEnvironmentJT>()
+                .AsNoTracking()
+                .ToList();
+
+            var typeJt = db.Set<MonsterTypeJT>()
+                .AsNoTracking()
+                .ToList();
+
+            // Early fail if user picked nothing (or names don't exist in DB)
+            // Because PRIO 3 rule is: monster MUST match >=1 env AND >=1 type.
+            var filterActive = envNames.Count > 0 || typeNames.Count > 0;
+            var impossible =
+                (envNames.Count == 0) ||
+                (typeNames.Count == 0) ||
+                (selectedEnvTagIds.Count == 0) ||
+                (selectedTypeTagIds.Count == 0);
+
+            if (filterActive && impossible)
+            {
+                var encounterFail = new Encounter
+                {
+                    PartySize = partySize,
+                    PartyLevel = partyLevel,
+                    Difficulty = difficulty,
+                    LootMode = lootMode,
+                    MagicItemsAllowed = magicItemsAllowed,
+                    Monsters = new List<Monster>(),
+                    TotalXpReward = 0,
+                    Gold = 0,
+                    Silver = 0
+                };
+
+                var sb = new StringBuilder();
+                sb.Append(BuildDebugHeader(partySize, partyLevel, difficulty, budget));
+                sb.AppendLine("=== FILTERS (PRIO 3) ===");
+                sb.AppendLine($"Selected Environments (names): {(envNames.Count == 0 ? "(none)" : string.Join(", ", envNames))}");
+                sb.AppendLine($"Selected Types (names): {(typeNames.Count == 0 ? "(none)" : string.Join(", ", typeNames))}");
+                sb.AppendLine($"Resolved EnvironmentTagIds: {(selectedEnvTagIds.Count == 0 ? "(none)" : string.Join(", ", selectedEnvTagIds))}");
+                sb.AppendLine($"Resolved MonsterTypeTagIds: {(selectedTypeTagIds.Count == 0 ? "(none)" : string.Join(", ", selectedTypeTagIds))}");
+                sb.AppendLine();
+                sb.AppendLine("ERROR: NO MATCHING PARAMETERS (env/type filters) - selection impossible.");
+                sb.AppendLine();
+                sb.AppendLine("Tip: You must select at least 1 Environment AND at least 1 Monster Type.");
+
+                encounterFail.DebugLog = sb.ToString();
+                return encounterFail;
+            }
+
+            // Pick monsters (Step D will use TagIds + JT lists)
+            var selected = PickMonstersToMatchBudget(
+                pool: pool,
+                budget: budget,
+                selectedEnvironmentTagIds: selectedEnvTagIds,
+                selectedMonsterTypeTagIds: selectedTypeTagIds,
+                envJt: envJt,
+                typeJt: typeJt,
+                out var baseXp,
+                out var adjustedXp,
+                out var stopReason);
 
             var encounter = new Encounter
             {
@@ -345,24 +427,60 @@ namespace Dnd_Encounter_Generator.Services
                 LootMode = lootMode,
                 MagicItemsAllowed = magicItemsAllowed,
                 Monsters = selected,
-                TotalXpReward = baseXp, // base XP reward
+                TotalXpReward = baseXp,
                 Gold = 0,
                 Silver = 0
             };
 
+            var dbgHeader = new StringBuilder();
+            dbgHeader.Append(BuildDebugHeader(partySize, partyLevel, difficulty, budget));
+            dbgHeader.AppendLine("=== FILTERS (PRIO 3) ===");
+            dbgHeader.AppendLine($"Selected Environments (names): {(envNames.Count == 0 ? "(none)" : string.Join(", ", envNames))}");
+            dbgHeader.AppendLine($"Selected Types (names): {(typeNames.Count == 0 ? "(none)" : string.Join(", ", typeNames))}");
+            dbgHeader.AppendLine($"Resolved EnvironmentTagIds: {(selectedEnvTagIds.Count == 0 ? "(none)" : string.Join(", ", selectedEnvTagIds))}");
+            dbgHeader.AppendLine($"Resolved MonsterTypeTagIds: {(selectedTypeTagIds.Count == 0 ? "(none)" : string.Join(", ", selectedTypeTagIds))}");
+            dbgHeader.AppendLine();
+
             encounter.DebugLog =
-                BuildDebugHeader(partySize, partyLevel, difficulty, budget) +
+                dbgHeader.ToString() +
                 BuildDebugFooter(selected, baseXp, adjustedXp, stopReason);
 
-            // Loot piggybacks on base XP reward + LootMode
             ApplyLootFromXpBudget(encounter);
 
             return encounter;
         }
 
+
+        private static bool MatchesEnvAndTypeFilters(
+             int monsterId,
+             List<int> selectedEnvironmentTagIds,
+             List<int> selectedMonsterTypeTagIds,
+             List<MonsterEnvironmentJT> envJt,
+             List<MonsterTypeJT> typeJt)
+        {
+            // IMPORTANT: Your PRIO 3 rule is "must match >= 1 env AND >= 1 type"
+            // Step C already early-fails if either list is empty, so here we can assume they exist.
+
+            var hasEnv = envJt.Any(j =>
+                j.MonsterId == monsterId &&
+                selectedEnvironmentTagIds.Contains(j.EnvironmentTagId));
+
+            if (!hasEnv) return false;
+
+            var hasType = typeJt.Any(j =>
+                j.MonsterId == monsterId &&
+                selectedMonsterTypeTagIds.Contains(j.MonsterTypeTagId));
+
+            return hasType;
+        }
+
         private List<Monster> PickMonstersToMatchBudget(
             List<Monster> pool,
             XpBudget budget,
+            List<int> selectedEnvironmentTagIds,
+            List<int> selectedMonsterTypeTagIds,
+            List<MonsterEnvironmentJT> envJt,
+            List<MonsterTypeJT> typeJt,
             out int baseXp,
             out int adjustedXp,
             out string stopReason)
@@ -381,17 +499,56 @@ namespace Dnd_Encounter_Generator.Services
             const int maxAttempts = 500;
             var attempts = 0;
 
+            // CAP FOR SEARCHING BEFORE AUTO FAIL!
+            const int maxTagTries = 200;
+
             while (attempts < maxAttempts)
             {
                 attempts++;
 
-                var pick = pool[rng.Next(pool.Count)];
+                // --- PRIO 3 (Step D): reroll until tag-valid (max 100 tries) ---
+                Monster? pick = null;
+                var tagTries = 0;
 
+                while (tagTries < maxTagTries)
+                {
+                    tagTries++;
+                    var candidate = pool[rng.Next(pool.Count)];
+
+                    if (MatchesEnvAndTypeFilters(
+                        monsterId: candidate.Id,
+                        selectedEnvironmentTagIds: selectedEnvironmentTagIds,
+                        selectedMonsterTypeTagIds: selectedMonsterTypeTagIds,
+                        envJt: envJt,
+                        typeJt: typeJt))
+                    {
+                        pick = candidate;
+                        break;
+                    }
+                }
+
+                if (pick == null)
+                {
+                    // Could not find ANY tag-valid pick this round
+                    baseXp = bestBase;
+                    adjustedXp = bestAdjusted;
+
+                    if (bestSoFar.Count > 0)
+                    {
+                        stopReason = "ERROR: NO MATCHING PARAMETERS (env/type filters) - max tag tries reached. Returning best-so-far.";
+                        return bestSoFar;
+                    }
+
+                    stopReason = "ERROR: NO MATCHING PARAMETERS (env/type filters) - max tag tries reached. No valid monster found.";
+                    return new List<Monster>();
+                }
+
+                // --- existing XP logic ---
                 var newBase = baseXp + pick.XP;
                 var newCount = chosen.Count + 1;
                 var newAdjusted = CalculateAdjustedXp(newBase, newCount);
 
-                // Bust max => reject
+                // Bust max => reject (but keep trying)
                 if (newAdjusted > budget.MaxAdjustedXp)
                     continue;
 

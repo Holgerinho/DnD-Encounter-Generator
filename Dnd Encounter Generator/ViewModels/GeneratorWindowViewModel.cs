@@ -1,7 +1,9 @@
 ﻿// File: ViewModels/GeneratorWindowViewModel.cs
-// Step 5: Show Encounter.DebugLog instead of the old manual ResultText formatting.
+// PRIO 3 (Step A): Collect selected Environment/MonsterType tag *names* from the checkbox booleans
+// and pass them into EncounterService.CreateEncounterMonstersByBudget(...)
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -202,6 +204,50 @@ namespace Dnd_Encounter_Generator.ViewModels
         }
 
         // -------------------------
+        // PRIO 3: Collect selected tag names (fast MVP)
+        // -------------------------
+        private List<string> GetSelectedEnvironmentNames()
+        {
+            var list = new List<string>();
+
+            if (EnvArctic) list.Add("Arctic");
+            if (EnvCoast) list.Add("Coast");
+            if (EnvDesert) list.Add("Desert");
+            if (EnvForest) list.Add("Forest");
+            if (EnvGrassland) list.Add("Grassland");
+            if (EnvHill) list.Add("Hill");
+            if (EnvMountain) list.Add("Mountain");
+            if (EnvSwamp) list.Add("Swamp");
+            if (EnvUnderdark) list.Add("Underdark");
+            if (EnvUnderwater) list.Add("Underwater");
+            if (EnvUrban) list.Add("Urban");
+
+            return list;
+        }
+
+        private List<string> GetSelectedMonsterTypeNames()
+        {
+            var list = new List<string>();
+
+            if (TagAberration) list.Add("Aberration");
+            if (TagBeast) list.Add("Beast");
+            if (TagCelestial) list.Add("Celestial");
+            if (TagConstruct) list.Add("Construct");
+            if (TagDragon) list.Add("Dragon");
+            if (TagElemental) list.Add("Elemental");
+            if (TagFey) list.Add("Fey");
+            if (TagFiend) list.Add("Fiend");
+            if (TagGiant) list.Add("Giant");
+            if (TagHumanoid) list.Add("Humanoid");
+            if (TagMonstrosity) list.Add("Monstrosity");
+            if (TagOoze) list.Add("Ooze");
+            if (TagPlant) list.Add("Plant");
+            if (TagUndead) list.Add("Undead");
+
+            return list;
+        }
+
+        // -------------------------
         // Generate (async + IsBusy)
         // -------------------------
         private async Task GenerateAsync()
@@ -222,13 +268,19 @@ namespace Dnd_Encounter_Generator.ViewModels
                     LootGoldOnly ? "Gold only" :
                     "Normal loot";
 
+                // PRIO 3: Grab selected filters (names). Service resolves them to TagIds.
+                var selectedEnvNames = GetSelectedEnvironmentNames();
+                var selectedTypeNames = GetSelectedMonsterTypeNames();
+
                 var encounter = await Task.Run(() =>
                     _encounterService.CreateEncounterMonstersByBudget(
                         partySize: PartySize,
                         partyLevel: PartyLevel,
                         difficulty: difficulty,
                         lootMode: lootMode,
-                        magicItemsAllowed: MagicItemsAllowed));
+                        magicItemsAllowed: MagicItemsAllowed,
+                        selectedEnvironmentNames: selectedEnvNames,
+                        selectedMonsterTypeNames: selectedTypeNames));
 
                 // STEP 5: Show debug output (EncounterService built this for us)
                 // If DebugLog is empty for some reason, fall back to a simple message.
