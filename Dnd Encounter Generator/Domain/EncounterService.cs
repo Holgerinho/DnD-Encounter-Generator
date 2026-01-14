@@ -1,4 +1,12 @@
-﻿using System;
+﻿// File: Services/EncounterService.cs
+// PRIO 2: Monsters by XP budget (adjusted XP) + Loot from base XP reward (1 XP = 1 sp)
+// - Loot modes:
+//   - "No loot"   => none
+//   - "Gold only" => all coins (converted to gp/sp)
+//   - "Normal loot" => 50..100% items + rest coins, leftover item budget spills to coins
+// - DebugLog gets appended with both monsters + loot explanation
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -47,6 +55,18 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
+        // STEP 2.5: Currency helpers (NO DB HERE)
+        // 1 XP = 1 Silver (sp)
+        // 1 Gold (gp) = 10 Silver (sp)
+        // =========================================================
+        private void ConvertSilverToGoldSilver(int totalSilver, out int gold, out int silver)
+        {
+            if (totalSilver < 0) totalSilver = 0;
+            gold = totalSilver / 10;
+            silver = totalSilver % 10;
+        }
+
+        // =========================================================
         // STEP 3: Monster count multiplier + Adjusted XP (NO DB HERE)
         // =========================================================
         private double GetMonsterCountMultiplier(int monsterCount)
@@ -66,7 +86,7 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
-        // DEBUG helpers
+        // DEBUG helpers (monsters)
         // =========================================================
         private string BuildDebugHeader(int partySize, int partyLevel, string difficulty, XpBudget budget)
         {
@@ -106,14 +126,197 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
-        // STEP 3 (continued): Monster selection method (DB + loop)
+        // STEP 4/5/6: LOOT (PRIO 2) - Option A
+        // Model: 1 XP = 1 sp
+        // - Gold only  => all coins
+        // - Normal loot => random 50..100% items, rest coins
+        // - Item picking uses a window (default 10 sp). Leftover spills to coins.
         // =========================================================
 
+        private const int ItemWindowSilver = 10;
+
+        private int RollItemPercent(Random rng) => rng.Next(50, 101); // inclusive 50..100
+
+        private List<LootItem> PickLootItemsBySilverBudget(
+            List<LootItem> pool,
+            int targetSilver,
+            int windowSilver,
+            out int usedSilver,
+            out int leftoverSilver,
+            out string stopReason)
+        {
+            usedSilver = 0;
+            leftoverSilver = Math.Max(0, targetSilver);
+            stopReason = "Not started";
+
+            var chosen = new List<LootItem>();
+            if (targetSilver <= 0 || pool.Count == 0)
+            {
+                stopReason = "No items budget or empty loot pool.";
+                return chosen;
+            }
+
+            var rng = new Random();
+            const int maxAttempts = 500;
+            var attempts = 0;
+
+            while (attempts < maxAttempts)
+            {
+                attempts++;
+
+                // Close enough => stop; leftover becomes coins
+                if (leftoverSilver <= windowSilver)
+                {
+                    stopReason = $"Within item window (<= {windowSilver} sp) after {attempts} attempts ✔";
+                    return chosen;
+                }
+
+                var pick = pool[rng.Next(pool.Count)];
+                var value = pick.Value; // treat as "sp"
+
+                // Skip invalid/non-positive values
+                if (value <= 0) continue;
+
+                // Too expensive => try again
+                if (value > leftoverSilver) continue;
+
+                // Accept
+                chosen.Add(pick);
+                usedSilver += value;
+                leftoverSilver -= value;
+            }
+
+            stopReason = $"Max attempts reached ({maxAttempts}). Returning best effort.";
+            return chosen;
+        }
+
         /// <summary>
-        /// Prio 2 monsters: pick monsters until Adjusted XP lands inside target ±15% window.
-        /// - TotalXpReward = base XP sum (reward)
-        /// - Encounter.DebugLog = human-readable explanation of what happened
+        /// Applies loot onto an encounter, using base XP reward as currency (1 XP = 1 sp).
+        /// Writes (Gold, Silver) where 1 gp = 10 sp, and fills Encounter.Loot list.
+        /// Also appends loot debug info to Encounter.DebugLog.
         /// </summary>
+        private void ApplyLootFromXpBudget(Encounter encounter)
+        {
+            // reset so regenerating doesn't stack
+            encounter.Loot ??= new List<LootItem>();
+            encounter.Loot.Clear();
+            encounter.Gold = 0;
+            encounter.Silver = 0;
+
+            var lootMode = (encounter.LootMode ?? "No loot").Trim();
+
+            // No loot
+            if (lootMode.Equals("No loot", StringComparison.OrdinalIgnoreCase))
+            {
+                // keep DebugLog as-is
+                return;
+            }
+
+            // Total silver budget is BASE XP reward (1 xp = 1 sp)
+            var totalSilverBudget = Math.Max(0, encounter.TotalXpReward);
+
+            // Gold only => all coins
+            if (lootMode.Equals("Gold only", StringComparison.OrdinalIgnoreCase))
+            {
+                ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
+                encounter.Gold = gp;
+                encounter.Silver = sp;
+
+                var dbg = new StringBuilder();
+                dbg.AppendLine();
+                dbg.AppendLine("=== LOOT (PRIO 2) ===");
+                dbg.AppendLine("LootMode: Gold only");
+                dbg.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
+                dbg.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => {totalSilverBudget} sp");
+                dbg.AppendLine($"Coins: {encounter.Gold} gp {encounter.Silver} sp");
+                encounter.DebugLog = (encounter.DebugLog ?? "") + dbg.ToString();
+                return;
+            }
+
+            // Normal loot
+            using var db = _factory.CreateDbContext();
+
+            var lootPool = db.LootItems
+                .AsNoTracking()
+                .ToList();
+
+            // No loot in DB => fallback coins
+            if (lootPool.Count == 0)
+            {
+                ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
+                encounter.Gold = gp;
+                encounter.Silver = sp;
+
+                var dbg = new StringBuilder();
+                dbg.AppendLine();
+                dbg.AppendLine("=== LOOT (PRIO 2) ===");
+                dbg.AppendLine("LootMode: Normal loot");
+                dbg.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
+                dbg.AppendLine("Loot pool empty -> all coins.");
+                dbg.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => {totalSilverBudget} sp");
+                dbg.AppendLine($"Coins: {encounter.Gold} gp {encounter.Silver} sp");
+                encounter.DebugLog = (encounter.DebugLog ?? "") + dbg.ToString();
+                return;
+            }
+
+            var rng = new Random();
+            var itemPercent = RollItemPercent(rng);
+
+            var itemsBudget = (int)Math.Round(totalSilverBudget * (itemPercent / 100.0));
+            var coinsBudget = totalSilverBudget - itemsBudget;
+
+            // Pick items; leftover spills to coins
+            var items = PickLootItemsBySilverBudget(
+                pool: lootPool,
+                targetSilver: itemsBudget,
+                windowSilver: ItemWindowSilver,
+                out var usedSilver,
+                out var leftoverSilver,
+                out var itemStopReason);
+
+            coinsBudget += leftoverSilver;
+
+            ConvertSilverToGoldSilver(coinsBudget, out var gold, out var silver);
+
+            encounter.Loot = items;
+            encounter.Gold = gold;
+            encounter.Silver = silver;
+
+            // Append loot debug
+            var sb = new StringBuilder();
+            sb.AppendLine();
+            sb.AppendLine("=== LOOT (PRIO 2) ===");
+            sb.AppendLine("LootMode: Normal loot");
+            sb.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
+            sb.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => Total silver budget: {totalSilverBudget} sp");
+            sb.AppendLine($"MagicItemsAllowed: {encounter.MagicItemsAllowed} (not applied yet)");
+            sb.AppendLine();
+            sb.AppendLine($"Item share roll: {itemPercent}%");
+            sb.AppendLine($"Items budget: {itemsBudget} sp");
+            sb.AppendLine($"Items used: {usedSilver} sp");
+            sb.AppendLine($"Items leftover -> coins: {leftoverSilver} sp");
+            sb.AppendLine($"Item stop reason: {itemStopReason}");
+            sb.AppendLine();
+            sb.AppendLine($"Coins budget (after spill): {coinsBudget} sp => {encounter.Gold} gp {encounter.Silver} sp");
+            sb.AppendLine();
+            sb.AppendLine("=== LOOT ITEMS ===");
+
+            if (items.Count == 0)
+            {
+                sb.AppendLine("(none)");
+            }
+            else
+            {
+                foreach (var it in items)
+                    sb.AppendLine($"- {it.Name} ({it.Rarity}) Value {it.Value} sp");
+            }
+
+            encounter.DebugLog = (encounter.DebugLog ?? "") + sb.ToString();
+        }
+
+        // =========================================================
+        // Monsters by budget (DB + loop) + applies loot at the end
+        // =========================================================
         public Encounter CreateEncounterMonstersByBudget(
             int partySize,
             int partyLevel,
@@ -125,7 +328,6 @@ namespace Dnd_Encounter_Generator.Services
 
             using var db = _factory.CreateDbContext();
 
-            // Pool: ALL monsters for now (filters later)
             var pool = db.Monsters
                 .AsNoTracking()
                 .ToList();
@@ -135,7 +337,6 @@ namespace Dnd_Encounter_Generator.Services
 
             var selected = PickMonstersToMatchBudget(pool, budget, out var baseXp, out var adjustedXp, out var stopReason);
 
-            // Build encounter
             var encounter = new Encounter
             {
                 PartySize = partySize,
@@ -144,24 +345,21 @@ namespace Dnd_Encounter_Generator.Services
                 LootMode = lootMode,
                 MagicItemsAllowed = magicItemsAllowed,
                 Monsters = selected,
-                TotalXpReward = baseXp,
-                Gold = 0
+                TotalXpReward = baseXp, // base XP reward
+                Gold = 0,
+                Silver = 0
             };
 
-            // DEBUG LOG (you added DebugLog in Encounter.cs in step 1)
             encounter.DebugLog =
                 BuildDebugHeader(partySize, partyLevel, difficulty, budget) +
                 BuildDebugFooter(selected, baseXp, adjustedXp, stopReason);
 
+            // Loot piggybacks on base XP reward + LootMode
+            ApplyLootFromXpBudget(encounter);
+
             return encounter;
         }
 
-        /// <summary>
-        /// Core selection loop:
-        /// - keep adding monsters while adjusted XP <= Max
-        /// - stop when adjusted XP is within [Min, Max]
-        /// - safety: limited attempts; fallback to best-so-far under Max
-        /// </summary>
         private List<Monster> PickMonstersToMatchBudget(
             List<Monster> pool,
             XpBudget budget,
@@ -189,21 +387,20 @@ namespace Dnd_Encounter_Generator.Services
 
                 var pick = pool[rng.Next(pool.Count)];
 
-                // Tentative add
                 var newBase = baseXp + pick.XP;
                 var newCount = chosen.Count + 1;
                 var newAdjusted = CalculateAdjustedXp(newBase, newCount);
 
-                // If we bust the max, reject and try another monster
+                // Bust max => reject
                 if (newAdjusted > budget.MaxAdjustedXp)
                     continue;
 
-                // Accept the pick
+                // Accept
                 chosen.Add(pick);
                 baseXp = newBase;
                 adjustedXp = newAdjusted;
 
-                // Track best-so-far (highest adjusted XP <= max)
+                // Best so far under max
                 if (adjustedXp > bestAdjusted)
                 {
                     bestAdjusted = adjustedXp;
@@ -211,17 +408,15 @@ namespace Dnd_Encounter_Generator.Services
                     bestSoFar = new List<Monster>(chosen);
                 }
 
-                // Success: inside window
+                // Inside window => done
                 if (adjustedXp >= budget.MinAdjustedXp && adjustedXp <= budget.MaxAdjustedXp)
                 {
                     stopReason = $"Adjusted XP within window after {attempts} attempts ✔";
                     return chosen;
                 }
-
-                // Otherwise we’re still below min → keep building
             }
 
-            // Fallback: return best-so-far under max
+            // fallback
             baseXp = bestBase;
             adjustedXp = bestAdjusted;
 
@@ -231,11 +426,10 @@ namespace Dnd_Encounter_Generator.Services
                 return bestSoFar;
             }
 
-            // Super edge fallback (should basically never happen)
             var single = new List<Monster> { pool[rng.Next(pool.Count)] };
             baseXp = single[0].XP;
             adjustedXp = CalculateAdjustedXp(baseXp, 1);
-            stopReason = $"Fallback: no valid combo found, returning 1 random monster.";
+            stopReason = "Fallback: no valid combo found, returning 1 random monster.";
             return single;
         }
 
@@ -253,10 +447,10 @@ namespace Dnd_Encounter_Generator.Services
             using var db = _factory.CreateDbContext();
 
             var monsters = db.Monsters
-                 .AsNoTracking()
-                 .OrderBy(_ => Guid.NewGuid())
-                 .Take(monsterCount)
-                 .ToList();
+                .AsNoTracking()
+                .OrderBy(_ => Guid.NewGuid())
+                .Take(monsterCount)
+                .ToList();
 
             var totalXp = monsters.Sum(m => m.XP);
 
@@ -269,7 +463,8 @@ namespace Dnd_Encounter_Generator.Services
                 MagicItemsAllowed = magicItemsAllowed,
                 Monsters = monsters,
                 TotalXpReward = totalXp,
-                Gold = 0
+                Gold = 0,
+                Silver = 0
             };
         }
 
@@ -298,6 +493,7 @@ namespace Dnd_Encounter_Generator.Services
                 MagicItemsAllowed = magicItemsAllowed,
                 Loot = loot,
                 Gold = 0,
+                Silver = 0,
                 TotalXpReward = 0
             };
         }

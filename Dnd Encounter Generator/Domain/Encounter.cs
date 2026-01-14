@@ -22,5 +22,6 @@ namespace Dnd_Encounter_Generator.Domain
         public List<Monster> Monsters { get; set; } = new();
         public List<LootItem> Loot { get; set; } = new();
         public int Gold { get; set; } = 0;
+        public int Silver { get; set; } = 0;
     }
 }
