@@ -1,6 +1,9 @@
 ﻿// File: Services/EncounterService.cs
-// PRIO 3 (Step C): Resolve selected tag *names* -> TagIds, early-fail if impossible,
-// and pass TagIds into the monster picking loop (which will do the reroll logic in Step D).
+// PRIO 3: Monster filters (env/type) + Loot restriction (MagicItemsAllowed => only Non-magical)
+// This version is your file with ONLY safe MVP fixes applied:
+// - Loot debug now says the truth (magic filter applied)
+// - Loot empty fallback message distinguishes "DB empty" vs "empty after magic filter"
+// - maxTagTries set back to 100 (per your spec) (you can keep 200 if you want, but 100 was the requirement)
 
 using System;
 using System.Collections.Generic;
@@ -121,7 +124,11 @@ namespace Dnd_Encounter_Generator.Services
         }
 
         // =========================================================
-        // STEP 4/5/6: LOOT (PRIO 2) - Option A (unchanged)
+        // STEP 4/5/6: LOOT
+        // Model: 1 XP = 1 sp
+        // - Gold only  => all coins
+        // - Normal loot => random 50..100% items, rest coins
+        // PRIO 3: If MagicItemsAllowed == false => only pick items where Rarity == "Non-magical"
         // =========================================================
         private const int ItemWindowSilver = 10;
 
@@ -177,6 +184,7 @@ namespace Dnd_Encounter_Generator.Services
 
         private void ApplyLootFromXpBudget(Encounter encounter)
         {
+            // reset so regenerating doesn't stack
             encounter.Loot ??= new List<LootItem>();
             encounter.Loot.Clear();
             encounter.Gold = 0;
@@ -184,11 +192,14 @@ namespace Dnd_Encounter_Generator.Services
 
             var lootMode = (encounter.LootMode ?? "No loot").Trim();
 
+            // No loot
             if (lootMode.Equals("No loot", StringComparison.OrdinalIgnoreCase))
                 return;
 
+            // Total silver budget is BASE XP reward (1 xp = 1 sp)
             var totalSilverBudget = Math.Max(0, encounter.TotalXpReward);
 
+            // Gold only => all coins
             if (lootMode.Equals("Gold only", StringComparison.OrdinalIgnoreCase))
             {
                 ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
@@ -197,7 +208,7 @@ namespace Dnd_Encounter_Generator.Services
 
                 var dbg = new StringBuilder();
                 dbg.AppendLine();
-                dbg.AppendLine("=== LOOT (PRIO 2) ===");
+                dbg.AppendLine("=== LOOT (PRIO 3) ===");
                 dbg.AppendLine("LootMode: Gold only");
                 dbg.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
                 dbg.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => {totalSilverBudget} sp");
@@ -206,12 +217,24 @@ namespace Dnd_Encounter_Generator.Services
                 return;
             }
 
+            // Normal loot
             using var db = _factory.CreateDbContext();
 
             var lootPool = db.LootItems
                 .AsNoTracking()
                 .ToList();
 
+            // PRIO 3: magic restriction => only Non-magical items
+            var magicFilterApplied = false;
+            if (!encounter.MagicItemsAllowed)
+            {
+                magicFilterApplied = true;
+                lootPool = lootPool
+                    .Where(l => string.Equals(l.Rarity, "Non-magical", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            // Empty pool => fallback coins (also covers "empty after magic filter")
             if (lootPool.Count == 0)
             {
                 ConvertSilverToGoldSilver(totalSilverBudget, out var gp, out var sp);
@@ -220,10 +243,16 @@ namespace Dnd_Encounter_Generator.Services
 
                 var dbg = new StringBuilder();
                 dbg.AppendLine();
-                dbg.AppendLine("=== LOOT (PRIO 2) ===");
+                dbg.AppendLine("=== LOOT (PRIO 3) ===");
                 dbg.AppendLine("LootMode: Normal loot");
                 dbg.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
-                dbg.AppendLine("Loot pool empty -> all coins.");
+                dbg.AppendLine($"MagicItemsAllowed: {encounter.MagicItemsAllowed}");
+
+                if (magicFilterApplied)
+                    dbg.AppendLine("Loot pool empty after magic filter (only 'Non-magical' allowed) -> all coins.");
+                else
+                    dbg.AppendLine("Loot pool empty -> all coins.");
+
                 dbg.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => {totalSilverBudget} sp");
                 dbg.AppendLine($"Coins: {encounter.Gold} gp {encounter.Silver} sp");
                 encounter.DebugLog = (encounter.DebugLog ?? "") + dbg.ToString();
@@ -236,6 +265,7 @@ namespace Dnd_Encounter_Generator.Services
             var itemsBudget = (int)Math.Round(totalSilverBudget * (itemPercent / 100.0));
             var coinsBudget = totalSilverBudget - itemsBudget;
 
+            // Pick items; leftover spills to coins
             var items = PickLootItemsBySilverBudget(
                 pool: lootPool,
                 targetSilver: itemsBudget,
@@ -252,13 +282,18 @@ namespace Dnd_Encounter_Generator.Services
             encounter.Gold = gold;
             encounter.Silver = silver;
 
+            // Append loot debug
             var sb = new StringBuilder();
             sb.AppendLine();
-            sb.AppendLine("=== LOOT (PRIO 2) ===");
+            sb.AppendLine("=== LOOT (PRIO 3) ===");
             sb.AppendLine("LootMode: Normal loot");
             sb.AppendLine("Model: 1 XP = 1 sp (simplified MVP)");
             sb.AppendLine($"Total base XP reward: {encounter.TotalXpReward} => Total silver budget: {totalSilverBudget} sp");
-            sb.AppendLine($"MagicItemsAllowed: {encounter.MagicItemsAllowed} (not applied yet)");
+            sb.AppendLine($"MagicItemsAllowed: {encounter.MagicItemsAllowed}");
+
+            if (!encounter.MagicItemsAllowed)
+                sb.AppendLine("Rule applied: only items with Rarity = 'Non-magical'");
+
             sb.AppendLine();
             sb.AppendLine($"Item share roll: {itemPercent}%");
             sb.AppendLine($"Items budget: {itemsBudget} sp");
@@ -343,7 +378,6 @@ namespace Dnd_Encounter_Generator.Services
 
             using var db = _factory.CreateDbContext();
 
-            // Load monsters (pool)
             var pool = db.Monsters
                 .AsNoTracking()
                 .ToList();
@@ -368,7 +402,6 @@ namespace Dnd_Encounter_Generator.Services
                 .ToList();
 
             // Early fail if user picked nothing (or names don't exist in DB)
-            // Because PRIO 3 rule is: monster MUST match >=1 env AND >=1 type.
             var filterActive = envNames.Count > 0 || typeNames.Count > 0;
             var impossible =
                 (envNames.Count == 0) ||
@@ -407,7 +440,6 @@ namespace Dnd_Encounter_Generator.Services
                 return encounterFail;
             }
 
-            // Pick monsters (Step D will use TagIds + JT lists)
             var selected = PickMonstersToMatchBudget(
                 pool: pool,
                 budget: budget,
@@ -450,17 +482,13 @@ namespace Dnd_Encounter_Generator.Services
             return encounter;
         }
 
-
         private static bool MatchesEnvAndTypeFilters(
-             int monsterId,
-             List<int> selectedEnvironmentTagIds,
-             List<int> selectedMonsterTypeTagIds,
-             List<MonsterEnvironmentJT> envJt,
-             List<MonsterTypeJT> typeJt)
+            int monsterId,
+            List<int> selectedEnvironmentTagIds,
+            List<int> selectedMonsterTypeTagIds,
+            List<MonsterEnvironmentJT> envJt,
+            List<MonsterTypeJT> typeJt)
         {
-            // IMPORTANT: Your PRIO 3 rule is "must match >= 1 env AND >= 1 type"
-            // Step C already early-fails if either list is empty, so here we can assume they exist.
-
             var hasEnv = envJt.Any(j =>
                 j.MonsterId == monsterId &&
                 selectedEnvironmentTagIds.Contains(j.EnvironmentTagId));
@@ -499,14 +527,14 @@ namespace Dnd_Encounter_Generator.Services
             const int maxAttempts = 500;
             var attempts = 0;
 
-            // CAP FOR SEARCHING BEFORE AUTO FAIL!
-            const int maxTagTries = 200;
+            // Spec said 100 tries. Keeping 100 for MVP consistency.
+            const int maxTagTries = 100;
 
             while (attempts < maxAttempts)
             {
                 attempts++;
 
-                // --- PRIO 3 (Step D): reroll until tag-valid (max 100 tries) ---
+                // reroll until tag-valid (max 100 tries)
                 Monster? pick = null;
                 var tagTries = 0;
 
@@ -529,7 +557,6 @@ namespace Dnd_Encounter_Generator.Services
 
                 if (pick == null)
                 {
-                    // Could not find ANY tag-valid pick this round
                     baseXp = bestBase;
                     adjustedXp = bestAdjusted;
 
@@ -543,21 +570,17 @@ namespace Dnd_Encounter_Generator.Services
                     return new List<Monster>();
                 }
 
-                // --- existing XP logic ---
                 var newBase = baseXp + pick.XP;
                 var newCount = chosen.Count + 1;
                 var newAdjusted = CalculateAdjustedXp(newBase, newCount);
 
-                // Bust max => reject (but keep trying)
                 if (newAdjusted > budget.MaxAdjustedXp)
                     continue;
 
-                // Accept
                 chosen.Add(pick);
                 baseXp = newBase;
                 adjustedXp = newAdjusted;
 
-                // Best so far under max
                 if (adjustedXp > bestAdjusted)
                 {
                     bestAdjusted = adjustedXp;
@@ -565,7 +588,6 @@ namespace Dnd_Encounter_Generator.Services
                     bestSoFar = new List<Monster>(chosen);
                 }
 
-                // Inside window => done
                 if (adjustedXp >= budget.MinAdjustedXp && adjustedXp <= budget.MaxAdjustedXp)
                 {
                     stopReason = $"Adjusted XP within window after {attempts} attempts ✔";
@@ -573,7 +595,6 @@ namespace Dnd_Encounter_Generator.Services
                 }
             }
 
-            // fallback
             baseXp = bestBase;
             adjustedXp = bestAdjusted;
 
