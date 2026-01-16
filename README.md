@@ -8,21 +8,34 @@ This tool automates that process while still allowing flexibility and customizat
 ---
 
 ## 📦 Installation & Running the Application
+📦 How to Run the Application (Important)
 
-### Standalone build (for testing the application)
-A **standalone executable** is provided for easy testing.
+This project is intended to be run from source using Visual Studio.
+There is no installer and no executable included in the repository.
+The source code is the intended submission format.
 
-1. Download the zipped folder from the **submission branch**
-2. Extract the folder
-3. Run:
+✅ Requirements
 
-Dnd Encounter Generator.exe
+Windows
+Visual Studio 2022
+.NET Desktop Development workload installed
+SQL Server LocalDB (automatically used by Entity Framework)
 
-4. No installation or .NET setup is required
+▶️ Running the Project
 
-> This version is intended for **testing functionality**, not for code review.
+1. Clone or download the repository
+2. Open Visual Studio 2022
+3. Navigate to the folder where you saved the repostery and open the solution file: Dnd Encounter Generator.sln
+4. In Visual Studio:
+- Make sure Dnd Encounter Generator is set as the Startup Project
+- Configuration should be Debug or Release
+- Press F5 or click Start (▶)
+The application will start normally.
 
----
+On first run:
+The database is created automatically
+All monsters, loot, tags, and relations are seeded automatically
+No manual database setup is required.
 
 ## 🌿 Branch Structure
 
