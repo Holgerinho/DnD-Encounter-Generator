@@ -136,20 +136,17 @@ To see the full range of the generator:
 - Enable **magic items**
 - Set party size and level to maximum
 - Choose **Deadly** difficulty
-
+**TIP:** If you are curious about the offical monsters, try looking them up in the offical Dungeons and Dragons webpage: https://www.dndbeyond.com/monsters
 ---
 
 ### Example Scenario
 Our current D&D party:
 - **3 players**
 - **Level 3**
-- **Ancient Greek–inspired setting**
-- Moderate experience level
-
-For this party:
-- **Medium → Hard** encounters work well
-
-Feel free to generate your own encounters to test the system!
+- **Ancient Greek–inspired setting (mediteranian, coastal, mountains)**
+- Moderate experience level, **Medium → Hard** 
+See if you can generate some realistic encounters and rewards based on this,
+but also feel free to generate your own encounters to test the system!
 
 ---
 
