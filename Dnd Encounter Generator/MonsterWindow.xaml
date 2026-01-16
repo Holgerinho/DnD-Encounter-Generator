@@ -170,34 +170,49 @@
 
         <!-- Header -->
         <Border Grid.Row="0"
-                Background="#151925"
-                BorderBrush="#2A3245"
-                BorderThickness="1"
-                CornerRadius="14"
-                Padding="18"
-                Margin="0,0,0,14">
-            <DockPanel LastChildFill="True">
-                <StackPanel Orientation="Vertical">
+        Background="#151925"
+        BorderBrush="#2A3245"
+        BorderThickness="1"
+        CornerRadius="14"
+        Padding="18"
+        Margin="0,0,0,14">
+            <!-- Grid prevents StatusText from pushing buttons -->
+            <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Title + Status -->
+                <StackPanel Grid.Column="0"
+                    Orientation="Vertical"
+                    MinWidth="0">
                     <TextBlock Text="MONSTER"
-                               FontSize="24"
-                               FontWeight="SemiBold"
-                               Foreground="White"/>
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Foreground="White"/>
                     <TextBlock Text="{Binding StatusText}"
-                               Foreground="#AAB3C5"
-                               Margin="0,4,0,0"/>
+                       Foreground="#AAB3C5"
+                       Margin="0,4,0,0"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding StatusText}"/>
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <!-- Right: Buttons (fixed position) -->
+                <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
                     <Button Content="Loot"
-                            Click="Loot_Button_Click"
-                            Style="{StaticResource RoundedButton}"
-                            Margin="0,0,10,0"/>
+                    Click="Loot_Button_Click"
+                    Style="{StaticResource RoundedButton}"
+                    Margin="0,0,10,0"/>
                     <Button Content="Home"
-                            Click="Home_Button_Click"
-                            Style="{StaticResource RoundedButton}"/>
+                    Click="Home_Button_Click"
+                    Style="{StaticResource RoundedButton}"/>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
+
 
         <!-- Main -->
         <Grid Grid.Row="1">

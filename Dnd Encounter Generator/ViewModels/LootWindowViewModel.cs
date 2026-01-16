@@ -189,7 +189,13 @@ public class LootWindowViewModel : INotifyPropertyChanged
     }
 
     // UI-texts som din XAML använder
-    public string StatusText => SelectedLoot == null ? "Select an item." : $"Selected: {SelectedLoot.Name}";
+    public string StatusText
+    => SelectedLoot == null
+        ? "Select an item."
+        : SelectedLoot.IsOfficial
+            ? $"Selected: {SelectedLoot.Name} (Official) — you can’t edit/delete official items."
+            : $"Selected: {SelectedLoot.Name}";
+
     public string ModeText => IsInEditMode ? (IsCreating ? "NEW MODE" : "EDIT MODE") : "VIEW MODE";
 
     // Edit state som din XAML använder

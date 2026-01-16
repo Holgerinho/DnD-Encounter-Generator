@@ -96,13 +96,22 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     public bool IsMonsterSelected => SelectedMonster != null;
     public bool IsInEditMode => IsEditing || IsCreating;
 
+    // PRIO: add hint when official is selected (explains why Edit/Delete are disabled)
     public string StatusText
     {
         get
         {
             if (IsCreating) return "Creating New Monster";
             if (IsEditing) return $"Editing: {SelectedMonster?.Name}";
-            if (IsMonsterSelected) return $"Selected: {SelectedMonster?.Name}";
+
+            if (IsMonsterSelected)
+            {
+                if (SelectedMonster?.IsOfficial == true)
+                    return $"Selected: {SelectedMonster?.Name} (Official) — you can’t edit/delete official monsters.";
+
+                return $"Selected: {SelectedMonster?.Name}";
+            }
+
             return "No Monster Selected";
         }
     }
@@ -238,10 +247,6 @@ public class MonsterWindowViewModel : INotifyPropertyChanged
     private async void ExecuteDelete()
     {
         if (SelectedMonster == null) return;
-
-        // TODO: Lägg till bekräftelsedialog här
-        // var result = MessageBox.Show("Are you sure?", "Delete", MessageBoxButton.YesNo);
-        // if (result != MessageBoxResult.Yes) return;
 
         using var db = new AppDbContextFactory().CreateDbContext();
 
