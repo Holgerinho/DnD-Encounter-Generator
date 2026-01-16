@@ -579,6 +579,28 @@ public static class DataSeeder
             new LootItem { Name = "Sword of Life Stealing", Rarity = "Rare", Value = 3500, Description = "Steals life force on critical hits.", AttunementRequired = true },
             new LootItem { Name = "Wand of Fireballs", Rarity = "Rare", Value = 3500, Description = "Casts fireball spells.", AttunementRequired = true },
             new LootItem { Name = "Wings of Flying", Rarity = "Rare", Value = 4000, Description = "Grants a flying speed for a limited time.", AttunementRequired = true },
+
+            new LootItem { Name = "Simple Boots", Rarity = "Non-magical", Value = 10, Description = "A sturdy pair of well-worn leather boots." },
+            new LootItem { Name = "Traveler’s Cloak", Rarity = "Non-magical", Value = 15, Description = "A weatherproof cloak favored by adventurers." },
+            new LootItem { Name = "Rope (50 feet)", Rarity = "Non-magical", Value = 5, Description = "Strong hempen rope." },
+            new LootItem { Name = "Iron Crowbar", Rarity = "Non-magical", Value = 8, Description = "Useful for prying open crates and doors." },
+            new LootItem { Name = "Lantern", Rarity = "Non-magical", Value = 12, Description = "A simple hooded lantern." },
+            new LootItem { Name = "Oil Flask", Rarity = "Non-magical", Value = 2, Description = "A flask of lamp oil." },
+            new LootItem { Name = "Backpack", Rarity = "Non-magical", Value = 10, Description = "A rugged leather backpack." },
+            new LootItem { Name = "Bedroll", Rarity = "Non-magical", Value = 5, Description = "Keeps you warm during rest." },
+            new LootItem { Name = "Waterskin", Rarity = "Non-magical", Value = 3, Description = "Holds fresh drinking water." },
+            new LootItem { Name = "Rations (1 day)", Rarity = "Non-magical", Value = 2, Description = "Dry food suitable for travel." },
+            new LootItem { Name = "Steel Mirror", Rarity = "Non-magical", Value = 20, Description = "A polished metal mirror." },
+            new LootItem { Name = "Grappling Hook", Rarity = "Non-magical", Value = 10, Description = "Useful for climbing and hauling." },
+            new LootItem { Name = "Hammer", Rarity = "Non-magical", Value = 5, Description = "A basic metal hammer." },
+            new LootItem { Name = "Pitons (10)", Rarity = "Non-magical", Value = 8, Description = "Iron spikes for climbing." },
+            new LootItem { Name = "Lock (Simple)", Rarity = "Non-magical", Value = 15, Description = "A basic mechanical lock." },
+            new LootItem { Name = "Manacles", Rarity = "Non-magical", Value = 20, Description = "Iron restraints for prisoners." },
+            new LootItem { Name = "Torch (Bundle)", Rarity = "Non-magical", Value = 4, Description = "A bundle of wooden torches." },
+            new LootItem { Name = "Mess Kit", Rarity = "Non-magical", Value = 6, Description = "Cooking and eating utensils." },
+            new LootItem { Name = "Healer’s Kit", Rarity = "Non-magical", Value = 25, Description = "Bandages and supplies for stabilizing wounds." },
+            new LootItem { Name = "Tent (Two-person)", Rarity = "Non-magical", Value = 30, Description = "Provides shelter during rest." },
+
             };
         // =========================
         // Loot Items (UPSERT)
